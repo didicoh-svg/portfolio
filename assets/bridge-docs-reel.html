@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bridge · Automated Living Admin Guide</title>
+<style>
+  :root {
+    --bg:        #F5F7F6;
+    --surface:   #FFFFFF;
+    --ink:       #162A23;
+    --ink-soft:  #4E615A;
+    --muted:     #82938C;
+    --line:      #D5DFDA;
+    --brand:     #27634F;
+    --brand-dk:  #172B24;
+    --brand-bg:  #EBF5F0;
+    --mint:      #8BE0BE;
+    --font-ui:   -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, monospace;
+    --ease:      cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .stage {
+    width: 100%;
+    height: 100%;
+    padding: 42px 54px 44px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg);
+    background-image: radial-gradient(rgba(39, 99, 79, 0.09) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  /* =========================================================
+     TOP: 3 Distinct Flow Nodes + Architectural Centered Drop
+     ========================================================= */
+  .flow-wrap {
+    width: 100%;
+    max-width: 780px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .flow-row {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 48px 1fr 48px 1fr;
+    align-items: center;
+  }
+
+  /* Distinct Flow Step Node (NOT a toggle) */
+  .flow-node {
+    height: 48px;
+    padding: 0 16px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    box-shadow: 0 8px 22px -18px rgba(22, 42, 35, 0.18);
+    transition:
+      background 420ms var(--ease),
+      border-color 420ms var(--ease),
+      color 420ms var(--ease),
+      transform 420ms var(--ease),
+      box-shadow 420ms var(--ease);
+  }
+
+  .node-badge {
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    background: #F1F5F3;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background 360ms var(--ease), color 360ms var(--ease);
+  }
+
+  .node-label {
+    font-size: 12px;
+    font-weight: 550;
+    color: var(--ink-soft);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    transition: color 360ms var(--ease);
+  }
+
+  /* Done state: subtle crisp pine border + checkmark tint */
+  .flow-node.is-done {
+    background: #FFFFFF;
+    border-color: rgba(39, 99, 79, 0.36);
+  }
+  .flow-node.is-done .node-badge {
+    background: var(--brand-bg);
+    color: var(--brand);
+  }
+  .flow-node.is-done .node-label {
+    color: var(--ink);
+  }
+
+  /* Active state: unmistakable solid deep pine fill + white text + soft lift */
+  .flow-node.is-active {
+    background: var(--brand);
+    border-color: var(--brand);
+    transform: translateY(-2px);
+    box-shadow:
+      0 14px 28px -14px rgba(39, 99, 79, 0.65),
+      0 0 0 3px rgba(39, 99, 79, 0.12);
+  }
+  .flow-node.is-active .node-badge {
+    background: rgba(255, 255, 255, 0.18);
+    color: #FFFFFF;
+  }
+  .flow-node.is-active .node-label {
+    color: #FFFFFF;
+    font-weight: 600;
+  }
+
+  /* Completed-publish state on node 3: keep crisp pine fill consistent with active state */
+  .flow-node.is-merged {
+    background: var(--brand);
+    border-color: var(--brand);
+    transform: translateY(-1px);
+    box-shadow:
+      0 12px 24px -14px rgba(39, 99, 79, 0.55),
+      0 0 0 3px rgba(39, 99, 79, 0.10);
+  }
+  .flow-node.is-merged .node-badge {
+    background: rgba(255, 255, 255, 0.20);
+    color: #FFFFFF;
+  }
+  .flow-node.is-merged .node-label {
+    color: #FFFFFF;
+    font-weight: 600;
+  }
+
+  /* Horizontal Arrow Connectors Between Nodes */
+  .h-arrow {
+    position: relative;
+    height: 16px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+  }
+  .h-arrow svg {
+    width: 100%;
+    height: 16px;
+    overflow: visible;
+  }
+  .h-base {
+    stroke: var(--line);
+    stroke-width: 1.5;
+    fill: none;
+  }
+  .h-active {
+    stroke: var(--brand);
+    stroke-width: 1.75;
+    fill: none;
+    stroke-dasharray: 48;
+    stroke-dashoffset: 48;
+    transition: stroke-dashoffset 560ms var(--ease);
+  }
+  .h-arrow.is-lit .h-active {
+    stroke-dashoffset: 0;
+  }
+  .h-head {
+    stroke: var(--line);
+    stroke-width: 1.5;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: stroke 360ms var(--ease);
+  }
+  .h-arrow.is-lit .h-head {
+    stroke: var(--brand);
+  }
+
+  /* Architectural Rounded-Elbow Connector:
+     Starts cleanly under Node 03 (right), glides smoothly to exact horizontal center,
+     then drops dead-center straight into the live AG site below! */
+  .elbow-zone {
+    position: relative;
+    width: 100%;
+    height: 76px;
+  }
+  .elbow-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+  }
+  .elbow-base {
+    fill: none;
+    stroke: var(--line);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .elbow-lit {
+    fill: none;
+    stroke: var(--brand);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 420;
+    stroke-dashoffset: 420;
+    transition: stroke-dashoffset 820ms var(--ease);
+  }
+  .elbow-zone.is-lit .elbow-lit {
+    stroke-dashoffset: 0;
+  }
+  .elbow-arrow {
+    fill: none;
+    stroke: var(--line);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: stroke 360ms var(--ease) 450ms;
+  }
+  .elbow-zone.is-lit .elbow-arrow {
+    stroke: var(--brand);
+  }
+
+  /* Centered Floating Status Pill sitting neatly on the horizontal elbow rail */
+  .flow-caption {
+    position: absolute;
+    left: 50%;
+    top: 30px;
+    transform: translate(-50%, -50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    font-family: var(--font-mono);
+    font-size: 9.8px;
+    color: var(--ink-soft);
+    white-space: nowrap;
+    box-shadow: 0 6px 16px -12px rgba(22, 42, 35, 0.20);
+    transition: border-color 360ms var(--ease), color 360ms var(--ease), background 360ms var(--ease);
+  }
+  .elbow-zone.is-lit .flow-caption {
+    border-color: rgba(39, 99, 79, 0.36);
+    color: var(--brand);
+    font-weight: 600;
+  }
+  .cap-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--brand);
+  }
+
+  /* =========================================================
+     BOTTOM: Motus Admin Guide (Live Content Insertion)
+     ========================================================= */
+  .docs-window {
+    width: 100%;
+    max-width: 780px;
+    height: 446px;
+    background: var(--surface);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow:
+      0 32px 72px -34px rgba(22, 42, 35, 0.24),
+      0 0 0 1px rgba(22, 42, 35, 0.08);
+    display: flex;
+    flex-direction: column;
+    transition: box-shadow 520ms var(--ease);
+  }
+
+  .docs-window.is-published {
+    box-shadow:
+      0 34px 76px -30px rgba(39, 99, 79, 0.28),
+      0 0 0 1.5px rgba(39, 99, 79, 0.42);
+  }
+
+  .docs-header {
+    height: 46px;
+    padding: 0 22px;
+    background: #172B24;
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .docs-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .docs-wordmark {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    color: #FFFFFF;
+  }
+  .docs-sep {
+    width: 1px;
+    height: 14px;
+    background: rgba(255, 255, 255, 0.22);
+  }
+  .docs-site-name {
+    font-size: 12.5px;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.88);
+  }
+
+  .docs-header-right {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+
+  .live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(125, 211, 176, 0.15);
+    border: 1px solid rgba(125, 211, 176, 0.36);
+    color: #8FE5C3;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 600;
+    opacity: 0;
+    transform: translateY(-4px) scale(0.96);
+    transition: opacity 420ms var(--ease), transform 420ms var(--ease);
+  }
+  .docs-window.is-published .live-badge {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  .docs-lang {
+    font-size: 10.5px;
+    color: rgba(255, 255, 255, 0.70);
+  }
+  .docs-search {
+    width: 98px;
+    height: 24px;
+    padding: 0 9px;
+    border-radius: 5px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.06);
+    display: flex;
+    align-items: center;
+    font-size: 10px;
+    color: rgba(255, 255, 255, 0.50);
+  }
+
+  .docs-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 164px 1fr 144px;
+    overflow: hidden;
+    background: #FFFFFF;
+  }
+
+  .docs-nav {
+    padding: 20px 14px 20px 22px;
+    font-size: 10.5px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+    border-right: 1px solid #F1F4F2;
+  }
+  .nav-root {
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+  .nav-group {
+    font-weight: 600;
+    color: var(--muted);
+    margin-top: 11px;
+    margin-bottom: 3px;
+    padding-bottom: 2px;
+    border-bottom: 1px dashed rgba(39, 99, 79, 0.16);
+    display: inline-block;
+  }
+  .nav-item {
+    padding: 2.5px 0;
+    color: var(--ink-soft);
+  }
+  .nav-item.is-active {
+    color: var(--brand);
+    font-weight: 700;
+  }
+
+  /* Center Article */
+  .docs-article {
+    padding: 22px 24px;
+    color: var(--ink);
+    overflow: hidden;
+  }
+
+  .art-h1 {
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.022em;
+    color: #111815;
+    margin-bottom: 7px;
+  }
+  .art-p {
+    font-size: 11px;
+    line-height: 1.65;
+    color: var(--ink-soft);
+    margin-bottom: 13px;
+  }
+  .art-h2 {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1A2621;
+    margin-bottom: 9px;
+  }
+
+  .art-ol {
+    padding-left: 17px;
+    font-size: 10.6px;
+    line-height: 1.72;
+    color: var(--ink-soft);
+  }
+  .art-ol strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .art-ul {
+    padding-left: 15px;
+    margin: 2px 0 3px;
+    list-style: circle;
+  }
+
+  /* NEWLY MERGED CONTENT BLOCK:
+     Hidden BEFORE merge; smoothly expands & slides into the live doc AFTER merge! */
+  .new-block {
+    max-height: 0;
+    opacity: 0;
+    margin-bottom: 0;
+    overflow: hidden;
+    transform: translateY(-6px);
+    transition:
+      max-height 680ms var(--ease),
+      opacity 520ms var(--ease),
+      margin-bottom 520ms var(--ease),
+      transform 580ms var(--ease);
+  }
+  .docs-window.is-published .new-block {
+    max-height: 108px;
+    opacity: 1;
+    margin-bottom: 14px;
+    transform: translateY(0);
+  }
+
+  .callout {
+    border: 1px solid rgba(39, 99, 79, 0.36);
+    border-radius: 7px;
+    overflow: hidden;
+    background: #FAFDFB;
+  }
+  .callout-head {
+    padding: 5.5px 11px;
+    background: var(--brand-bg);
+    color: var(--brand);
+    font-size: 10.4px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .new-tag {
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #FFFFFF;
+    background: var(--brand);
+    padding: 1.5px 7px;
+    border-radius: 999px;
+  }
+  .callout-body {
+    padding: 8px 11px;
+    font-size: 10.4px;
+    line-height: 1.58;
+    color: var(--ink-soft);
+  }
+  .callout code {
+    font-family: var(--font-mono);
+    font-size: 9.6px;
+    background: #EAF2EE;
+    padding: 1px 4.5px;
+    border-radius: 3px;
+    color: var(--ink);
+  }
+
+  /* Newly inserted Step 4 */
+  .new-step {
+    list-style: none;
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    margin-top: 0;
+    margin-left: -17px;
+    transform: translateY(-4px);
+    transition:
+      max-height 620ms var(--ease) 140ms,
+      opacity 480ms var(--ease) 180ms,
+      margin-top 480ms var(--ease) 140ms,
+      transform 520ms var(--ease) 140ms;
+  }
+  .docs-window.is-published .new-step {
+    max-height: 44px;
+    opacity: 1;
+    margin-top: 6px;
+    transform: translateY(0);
+  }
+  .new-step-inner {
+    padding: 4px 9px 4px 10px;
+    border-radius: 5px;
+    background: #EDF6F2;
+    border-left: 2px solid var(--brand);
+    color: var(--ink);
+  }
+
+  /* Right TOC */
+  .docs-toc {
+    padding: 20px 16px 20px 14px;
+    font-size: 10.2px;
+    line-height: 1.58;
+    color: var(--muted);
+    border-left: 1px solid #F1F4F2;
+  }
+  .toc-title {
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 7px;
+  }
+  .toc-item {
+    padding: 2.5px 0;
+  }
+  .toc-new {
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    transform: translateY(-4px);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--brand);
+    font-weight: 600;
+    transition:
+      max-height 520ms var(--ease) 160ms,
+      opacity 460ms var(--ease) 200ms,
+      transform 460ms var(--ease) 160ms;
+  }
+  .docs-window.is-published .toc-new {
+    max-height: 36px;
+    opacity: 1;
+    transform: translateY(0);
+    padding: 3px 0;
+  }
+  .toc-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--brand);
+    flex-shrink: 0;
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <!-- TOP: 3 Separate Flow Nodes + Rounded Elbow Routing to Dead-Center Below -->
+    <div class="flow-wrap">
+      <div class="flow-row">
+        <div class="flow-node is-active" id="node0">
+          <span class="node-badge" id="badge0">01</span>
+          <span class="node-label">Daily PR Scan</span>
+        </div>
+
+        <div class="h-arrow" id="arr01">
+          <svg viewBox="0 0 48 16" preserveAspectRatio="none" aria-hidden="true">
+            <line class="h-base" x1="2" y1="8" x2="43" y2="8"/>
+            <line class="h-active" x1="2" y1="8" x2="43" y2="8"/>
+            <path class="h-head" d="M39 4.5 L44 8 L39 11.5"/>
+          </svg>
+        </div>
+
+        <div class="flow-node" id="node1">
+          <span class="node-badge" id="badge1">02</span>
+          <span class="node-label">Rolling Draft PR</span>
+        </div>
+
+        <div class="h-arrow" id="arr12">
+          <svg viewBox="0 0 48 16" preserveAspectRatio="none" aria-hidden="true">
+            <line class="h-base" x1="2" y1="8" x2="43" y2="8"/>
+            <line class="h-active" x1="2" y1="8" x2="43" y2="8"/>
+            <path class="h-head" d="M39 4.5 L44 8 L39 11.5"/>
+          </svg>
+        </div>
+
+        <div class="flow-node" id="node2">
+          <span class="node-badge" id="badge2">03</span>
+          <span class="node-label">Review &amp; Merge</span>
+        </div>
+      </div>
+
+      <!-- Architectural Rounded-Elbow Path:
+           Node 03 center (x = 666 in 780px viewBox) -> down -> smoothly left to center (x = 390) -> down into AG site -->
+      <div class="elbow-zone" id="elbow">
+        <svg class="elbow-svg" viewBox="0 0 780 76" preserveAspectRatio="none" aria-hidden="true">
+          <path class="elbow-base" d="M 666 0 L 666 18 Q 666 30 654 30 L 402 30 Q 390 30 390 42 L 390 71"/>
+          <path class="elbow-lit"  d="M 666 0 L 666 18 Q 666 30 654 30 L 402 30 Q 390 30 390 42 L 390 71"/>
+          <path class="elbow-arrow" d="M 385.5 66.5 L 390 72 L 394.5 66.5"/>
+        </svg>
+
+        <div class="flow-caption">
+          <span class="cap-dot"></span>
+          <span id="capText">Scanning newly merged PRs on main…</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Motus Administrator's Guide preview -->
+    <div class="docs-window" id="docsWin">
+      <div class="docs-header">
+        <div class="docs-brand">
+          <!-- Motus brand emblem -->
+          <svg width="20" height="16" viewBox="0 0 64 50" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="mLeft" x1="11" y1="7" x2="11" y2="43" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#3E9A7B"/>
+                <stop offset="100%" stop-color="#27634F"/>
+              </linearGradient>
+              <linearGradient id="mRight" x1="53" y1="7" x2="53" y2="43" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#7DD3B0"/>
+                <stop offset="100%" stop-color="#3A8E70"/>
+              </linearGradient>
+              <linearGradient id="mDiagL" x1="12" y1="8" x2="32" y2="33" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#5EB898"/>
+                <stop offset="100%" stop-color="#327B62"/>
+              </linearGradient>
+              <linearGradient id="mDiagR" x1="52" y1="8" x2="32" y2="33" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#A8E6CE"/>
+                <stop offset="100%" stop-color="#4AA585"/>
+              </linearGradient>
+            </defs>
+            <path d="M5 12 C5 8 10 6 14 8 L17 11 L17 42 C17 44 15 45 11 45 C7 45 5 44 5 42 Z" fill="url(#mLeft)"/>
+            <path d="M47 11 L50 8 C54 6 59 8 59 12 L59 42 C59 44 57 45 53 45 C49 45 47 44 47 42 Z" fill="url(#mRight)"/>
+            <path d="M8 9 C11 7 15 8 17 10 L35 28 C36 29 36 31 34 33 L32 35 C30 36 28 35 26 33 L9 15 C7 13 6 10 8 9 Z" fill="url(#mDiagL)"/>
+            <path d="M56 9 C53 7 49 8 47 10 L29 28 C28 29 28 31 30 33 L32 35 C34 36 36 35 38 33 L55 15 C57 13 58 10 56 9 Z" fill="url(#mDiagR)"/>
+            <path d="M32 23 L37 28 L32 34 L27 28 Z" fill="#172B24" opacity="0.28"/>
+          </svg>
+          <span class="docs-wordmark">MOTUS</span>
+          <span class="docs-sep"></span>
+          <span class="docs-site-name">Administrator's Guide</span>
+        </div>
+        <div class="docs-header-right">
+          <span class="live-badge">✓ Merged PR #218 · Live</span>
+          <span class="docs-lang">English ▾</span>
+          <div class="docs-search">Search</div>
+        </div>
+      </div>
+
+      <div class="docs-grid">
+        <aside class="docs-nav">
+          <div class="nav-root">Administrator's Guide</div>
+          <div class="nav-item">Home</div>
+          <div class="nav-group">Get started</div>
+          <div class="nav-item">Sign in to Motus</div>
+          <div class="nav-item">Manage account settings</div>
+          <div class="nav-item">Review the overview</div>
+          <div class="nav-group">Products</div>
+          <div class="nav-item is-active">Manage products</div>
+          <div class="nav-item">Define the product scope</div>
+          <div class="nav-group">Bill of Materials (BOMs)</div>
+          <div class="nav-item">Review software packages</div>
+          <div class="nav-item">Review AI models</div>
+          <div class="nav-group">Risk Exposure</div>
+          <div class="nav-item">Review vulnerabilities</div>
+        </aside>
+
+        <main class="docs-article">
+          <h1 class="art-h1">Manage products</h1>
+          <p class="art-p">
+            A product is one release of the device you assess, such as a robot at version 2.1.
+            Add a product first, then upload its files from inside the product.
+          </p>
+
+          <h2 class="art-h2">Add a product</h2>
+
+          <!-- Newly merged documentation block, revealed after Step 03 deploys -->
+          <div class="new-block">
+            <div class="callout">
+              <div class="callout-head">
+                <span>ℹ Role requirement</span>
+                <span class="new-tag">ADDED · PR #218</span>
+              </div>
+              <div class="callout-body">
+                You need the <code>admin</code> or <code>analyst</code> role. Other roles see <strong>Add product</strong>, but the platform rejects the request.
+              </div>
+            </div>
+          </div>
+
+          <ol class="art-ol">
+            <li>Go to <strong>Products</strong>.</li>
+            <li>Click <strong>Add product</strong>. The <strong>Add product</strong> drawer opens.</li>
+            <li>Specify the following details:
+              <ul class="art-ul">
+                <li><strong>Name</strong>: The product name. Up to 255 characters.</li>
+                <li><strong>Version</strong>: The product version. Up to 100 characters.</li>
+                <li><strong>Description</strong>: Optional. Up to 2,000 characters.</li>
+              </ul>
+            </li>
+            <li class="new-step">
+              <div class="new-step-inner">
+                4. Click <strong>Add</strong> to register the release and trigger baseline SBOM indexing.
+              </div>
+            </li>
+          </ol>
+        </main>
+
+        <aside class="docs-toc">
+          <div class="toc-title">Table of contents</div>
+          <div class="toc-item">Add a product</div>
+          <div class="toc-item">Find a product</div>
+          <div class="toc-item">Delete a product or a file</div>
+          <div class="toc-new">
+            <span class="toc-dot"></span>
+            <span>Role requirement</span>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const nodes = [
+    document.getElementById('node0'),
+    document.getElementById('node1'),
+    document.getElementById('node2'),
+  ];
+  const badges = [
+    document.getElementById('badge0'),
+    document.getElementById('badge1'),
+    document.getElementById('badge2'),
+  ];
+  const arr01 = document.getElementById('arr01');
+  const arr12 = document.getElementById('arr12');
+  const elbow = document.getElementById('elbow');
+  const capText = document.getElementById('capText');
+  const docsWin = document.getElementById('docsWin');
+
+  function setNodeStates(activeIdx, isPublished = false) {
+    nodes.forEach((n, i) => {
+      n.classList.remove('is-active', 'is-done', 'is-merged');
+      if (isPublished && i === 2) {
+        n.classList.add('is-merged');
+        badges[i].textContent = '✓';
+      } else if (i < activeIdx) {
+        n.classList.add('is-done');
+        badges[i].textContent = '✓';
+      } else if (i === activeIdx) {
+        n.classList.add('is-active');
+        badges[i].textContent = '0' + (i + 1);
+      } else {
+        badges[i].textContent = '0' + (i + 1);
+      }
+    });
+  }
+
+  function runCycle() {
+    arr01.classList.remove('is-lit');
+    arr12.classList.remove('is-lit');
+    elbow.classList.remove('is-lit');
+    docsWin.classList.remove('is-published');
+
+    // Step 01: Daily PR Scan
+    setNodeStates(0);
+    capText.textContent = 'Scanning newly merged PRs on main…';
+
+    // Arrow 01 -> 02 + Step 02: Rolling Draft PR
+    setTimeout(() => {
+      arr01.classList.add('is-lit');
+    }, 1500);
+
+    setTimeout(() => {
+      setNodeStates(1);
+      capText.textContent = 'Stacking 3 commits into Rolling Draft PR #218 · 0 PR spam';
+    }, 1950);
+
+    // Arrow 02 -> 03 + Step 03: Review & Merge
+    setTimeout(() => {
+      arr12.classList.add('is-lit');
+    }, 3550);
+
+    setTimeout(() => {
+      setNodeStates(2);
+      capText.textContent = 'Human review approved · merging PR #218 into docs';
+    }, 4000);
+
+    // Rounded elbow traces from Node 03 -> center -> drops into AG site -> NEW content inserts!
+    setTimeout(() => {
+      setNodeStates(2, true);
+      elbow.classList.add('is-lit');
+      capText.textContent = 'Published to live guide · EN / JA / ZH-TW synced';
+    }, 5300);
+
+    setTimeout(() => {
+      docsWin.classList.add('is-published');
+    }, 6000);
+  }
+
+  runCycle();
+  setInterval(runCycle, 10000);
+})();
+</script>
+</body>
+</html>

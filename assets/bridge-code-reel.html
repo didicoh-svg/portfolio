@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bridge · UX Craft to Full-Stack Code</title>
+<style>
+  :root {
+    --bg:        #F3F5F4;
+    --surface:   #FFFFFF;
+    --surface-2: #F8FAF9;
+    --code-bg:   #111F1A;
+    --code-bar:  #182B24;
+    --ink:       #13221C;
+    --ink-2:     #4C5E57;
+    --ink-3:     #879690;
+    --line:      rgba(19, 34, 28, 0.07);
+    --line-mid:  rgba(19, 34, 28, 0.12);
+    --brand:     #27634F;
+    --brand-dk:  #162A23;
+    --brand-soft:rgba(39, 99, 79, 0.09);
+    --mint:      #7DD3B0;
+    --sky:       #8AB8E6;
+    --amber:     #F2B84B;
+    --violet:    #C7A4EB;
+    --font-ui:   -apple-system, BlinkMacSystemFont, 'Inter', 'SF Pro Display', 'Segoe UI', sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, 'JetBrains Mono', Menlo, monospace;
+    --ease:      cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+    font-variant-numeric: tabular-nums;
+    user-select: none;
+  }
+
+  .stage {
+    width: 100%;
+    height: 100%;
+    padding: 20px 34px 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 13px;
+    background: var(--bg);
+    background-image: radial-gradient(rgba(39, 99, 79, 0.09) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  /* Framed Peel Stage matching 1440x882 Desktop Proportion */
+  .frame {
+    position: relative;
+    width: 100%;
+    max-width: 860px;
+    aspect-ratio: 1440 / 882;
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--code-bg);
+    box-shadow:
+      0 26px 56px -28px rgba(19, 34, 28, 0.30),
+      0 0 0 1px rgba(19, 34, 28, 0.07);
+    cursor: ew-resize;
+  }
+
+  /* =========================================================
+     UNDERLAY: Full-Bleed Production Full-Stack Code
+     ========================================================= */
+  .code-layer {
+    position: absolute;
+    inset: 0;
+    background: var(--code-bg);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .code-topbar {
+    height: 36px;
+    background: var(--code-bar);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    font-family: var(--font-mono);
+    font-size: 10px;
+  }
+
+  .code-tab {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 15px;
+    color: rgba(236, 245, 241, 0.86);
+  }
+  .code-tab + .code-tab {
+    border-left: 1px solid rgba(255, 255, 255, 0.07);
+  }
+  .tab-file {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 500;
+  }
+  .lang-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5px 5.5px;
+    border-radius: 4px;
+    font-size: 8.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .lang-ts { background: rgba(138, 184, 230, 0.16); color: var(--sky); }
+  .lang-py { background: rgba(125, 211, 176, 0.16); color: var(--mint); }
+  .tab-role {
+    font-size: 9px;
+    color: rgba(220, 232, 227, 0.45);
+  }
+
+  .code-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 0;
+  }
+
+  .editor-pane {
+    padding: 16px 14px 14px 10px;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    background: linear-gradient(180deg, #13231D 0%, #0F1C18 100%);
+  }
+  .editor-pane + .editor-pane {
+    border-left: 1px solid rgba(255, 255, 255, 0.07);
+    background: linear-gradient(180deg, #11201B 0%, #0D1915 100%);
+  }
+
+  .code-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    line-height: 1.62;
+  }
+  .code-table td {
+    padding: 0;
+    vertical-align: top;
+    white-space: pre;
+  }
+  .ln {
+    width: 24px;
+    padding-right: 10px !important;
+    text-align: right;
+    color: rgba(164, 191, 180, 0.30);
+    font-size: 8.6px;
+  }
+  .src { color: #DCE8E3; }
+  .hl-line { background: rgba(125, 211, 176, 0.075); }
+  .hl-line .ln { color: var(--mint); opacity: 0.78; }
+
+  .kw  { color: var(--sky); }
+  .ty  { color: var(--violet); }
+  .fn  { color: var(--mint); }
+  .str { color: var(--amber); }
+  .cm  { color: rgba(200, 220, 212, 0.40); font-style: italic; }
+
+  /* =========================================================
+     OVERLAY: 1440x882 Desktop Motus SSO UI
+     ========================================================= */
+  .ui-layer {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(0 calc(100% - var(--split, 97%)) 0 0);
+    transition: clip-path 950ms var(--ease);
+    background: var(--bg);
+    overflow: hidden;
+  }
+  .frame.is-dragging .ui-layer,
+  .frame.is-dragging .divider {
+    transition: none;
+  }
+
+  .desktop-ui {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 1440px;
+    height: 882px;
+    transform-origin: center center;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    padding: 22px 44px 26px 28px;
+    gap: 18px;
+    pointer-events: none;
+  }
+
+  .topbar {
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .top-left {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+  }
+  .brand-mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding-left: 6px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--ink);
+  }
+  .pill-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .nav-pill {
+    height: 40px;
+    padding: 0 18px;
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink-2);
+    font-size: 13.5px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 2px 8px -4px rgba(19, 34, 28, 0.06);
+  }
+  .nav-pill.active {
+    background: var(--brand-dk);
+    color: #FFFFFF;
+    box-shadow: 0 10px 22px -12px rgba(19, 34, 28, 0.45);
+  }
+  .top-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .top-chip {
+    height: 38px;
+    padding: 0 15px;
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink-2);
+    font-size: 13px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 2px 8px -4px rgba(19, 34, 28, 0.05);
+  }
+  .icon-circle {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--ink-2);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px -4px rgba(19, 34, 28, 0.05);
+  }
+  .av-single {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--brand-dk);
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .workspace {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    gap: 22px;
+    position: relative;
+  }
+
+  .icon-rail {
+    width: 52px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+  }
+  .rail-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: var(--surface);
+    padding: 8px 6px;
+    border-radius: 999px;
+    box-shadow: 0 4px 16px -10px rgba(19, 34, 28, 0.08);
+  }
+  .rail-ico {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-3);
+  }
+  .rail-ico.is-active {
+    background: var(--brand-soft);
+    color: var(--brand);
+  }
+
+  .sso-main {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: 1fr 486px;
+    gap: 20px;
+    align-items: stretch;
+  }
+  .sso-left {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+  }
+  .page-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 4px 4px 2px;
+  }
+  .page-h1 {
+    font-size: 31px;
+    font-weight: 450;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+  }
+  .page-sub {
+    margin-top: 5px;
+    font-size: 13.5px;
+    color: var(--ink-3);
+  }
+  .btn-primary {
+    height: 40px;
+    padding: 0 20px;
+    border-radius: 999px;
+    background: var(--brand);
+    color: #FFFFFF;
+    font-size: 13.5px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .sso-card {
+    background: var(--surface);
+    border-radius: 22px;
+    padding: 22px 26px;
+    box-shadow: 0 2px 12px -6px rgba(19, 34, 28, 0.045);
+  }
+
+  .sso-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .sso-table th {
+    text-align: left;
+    padding: 10px 10px 14px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink-3);
+    border-bottom: 1px solid var(--line);
+  }
+  .sso-table td {
+    padding: 18px 10px;
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  .sso-name { font-weight: 600; color: var(--ink); }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 550;
+  }
+  .tag-teal { background: var(--brand-soft); color: var(--brand); }
+  .tag-gray { background: #EEF1F0; color: var(--ink-2); }
+
+  .policy-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .toggle-on {
+    width: 46px;
+    height: 26px;
+    border-radius: 999px;
+    background: var(--brand);
+    padding: 3px;
+    display: flex;
+    justify-content: flex-end;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .toggle-knob {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+  }
+  .policy-title { font-size: 15px; font-weight: 550; color: var(--ink); }
+  .policy-desc { margin-top: 5px; font-size: 13.5px; line-height: 1.55; color: var(--ink-3); max-width: 560px; }
+
+  /* Crisp Elevated Desktop OIDC Inspector Panel (no blur, razor-sharp in Split View) */
+  .oidc-drawer {
+    background: var(--surface);
+    border-radius: 22px;
+    box-shadow: 0 12px 36px -14px rgba(19, 34, 28, 0.10), 0 0 0 1px rgba(19, 34, 28, 0.05);
+    padding: 26px 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .dr-foot {
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12.5px;
+    color: var(--ink-3);
+  }
+  .btn-ghost {
+    height: 34px;
+    padding: 0 16px;
+    border-radius: 999px;
+    background: var(--bg);
+    color: var(--ink-2);
+    font-size: 12.5px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+  }
+  .domain-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .domain-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-radius: 14px;
+    background: var(--bg);
+    font-size: 13.5px;
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .domain-meta {
+    font-size: 12px;
+    color: var(--ink-3);
+    font-weight: 400;
+    margin-left: 8px;
+  }
+
+  .dr-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .dr-title { font-size: 20px; font-weight: 550; letter-spacing: -0.02em; color: var(--ink); }
+
+  .dr-facts {
+    display: grid;
+    grid-template-columns: 146px 1fr;
+    row-gap: 13px;
+    font-size: 13.5px;
+    align-items: center;
+  }
+  .dr-k { color: var(--ink-3); }
+  .dr-v { color: var(--ink); font-weight: 500; }
+
+  .dr-sep { height: 1px; background: var(--line); }
+
+  .dr-subhead { font-size: 15px; font-weight: 550; color: var(--ink); }
+  .dr-note { font-size: 12.5px; line-height: 1.5; color: var(--ink-3); margin-top: 4px; }
+
+  .map-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+  }
+  .map-table th {
+    text-align: left;
+    padding: 8px 0;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-3);
+    border-bottom: 1px solid var(--line);
+  }
+  .map-table td {
+    padding: 12px 0;
+    font-size: 13.5px;
+    color: var(--ink);
+    border-bottom: 1px solid var(--line);
+  }
+  .map-table tr:last-child td { border-bottom: none; }
+
+  /* =========================================================
+     PEEL DIVIDER + BOTTOM MODE SWITCH
+     ========================================================= */
+  .divider {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--split, 97%);
+    width: 2px;
+    background: var(--brand);
+    box-shadow: 0 0 18px rgba(39, 99, 79, 0.45);
+    transition: left 950ms var(--ease);
+    z-index: 10;
+    pointer-events: none;
+  }
+
+  .handle-knob {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1.5px solid var(--brand);
+    box-shadow: 0 6px 18px rgba(19, 34, 28, 0.24);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--brand);
+  }
+
+  .mode-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 4px;
+    border-radius: 999px;
+    background: var(--surface);
+    box-shadow: 0 4px 16px -8px rgba(19, 34, 28, 0.16), 0 0 0 1px var(--line);
+  }
+  .mode-btn {
+    border: 0;
+    background: transparent;
+    padding: 5px 13px;
+    border-radius: 999px;
+    font-family: var(--font-ui);
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--ink-3);
+    cursor: pointer;
+    transition: background 240ms var(--ease), color 240ms var(--ease);
+  }
+  .mode-btn.is-active {
+    background: var(--brand-dk);
+    color: #FFFFFF;
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="frame" id="frame" style="--split: 97%;">
+      <!-- Underlay: Frontend + Backend Code -->
+      <div class="code-layer">
+        <div class="code-topbar">
+          <div class="code-tab">
+            <span class="tab-file"><span class="lang-badge lang-ts">TS</span>src/hooks/useSsoPolicy.ts</span>
+            <span class="tab-role">React · Optimistic Rollback</span>
+          </div>
+          <div class="code-tab">
+            <span class="tab-file"><span class="lang-badge lang-py">PY</span>bff/routes/sso_policy.py</span>
+            <span class="tab-role">FastAPI · OIDC RBAC</span>
+          </div>
+        </div>
+
+        <div class="code-grid">
+          <div class="editor-pane">
+            <table class="code-table">
+              <tr><td class="ln">1</td><td class="src"><span class="kw">export interface</span> <span class="ty">SsoPolicy</span> {</td></tr>
+              <tr><td class="ln">2</td><td class="src">  requireSso: <span class="ty">boolean</span>;</td></tr>
+              <tr><td class="ln">3</td><td class="src">  approvedDomains: <span class="ty">readonly string</span>[];</td></tr>
+              <tr><td class="ln">4</td><td class="src">  roleMappings: <span class="ty">Record</span>&lt;<span class="ty">string</span>, <span class="str">"admin"</span> | <span class="str">"editor"</span> | <span class="str">"viewer"</span>&gt;;</td></tr>
+              <tr><td class="ln">5</td><td class="src">}</td></tr>
+              <tr><td class="ln">6</td><td class="src"></td></tr>
+              <tr><td class="ln">7</td><td class="src"><span class="kw">export function</span> <span class="fn">useToggleRequireSso</span>(orgId: <span class="ty">string</span>) {</td></tr>
+              <tr><td class="ln">8</td><td class="src">  <span class="kw">const</span> qc = <span class="fn">useQueryClient</span>();</td></tr>
+              <tr><td class="ln">9</td><td class="src">  <span class="kw">const</span> key = [<span class="str">"sso-policy"</span>, orgId] <span class="kw">as const</span>;</td></tr>
+              <tr><td class="ln">10</td><td class="src"></td></tr>
+              <tr><td class="ln">11</td><td class="src">  <span class="kw">return</span> <span class="fn">useMutation</span>({</td></tr>
+              <tr class="hl-line"><td class="ln">12</td><td class="src">    mutationFn: (requireSso: <span class="ty">boolean</span>) =&gt;</td></tr>
+              <tr class="hl-line"><td class="ln">13</td><td class="src">      api.<span class="fn">patch</span>&lt;<span class="ty">SsoPolicy</span>&gt;(<span class="str">`/bff/v1/auth/sso/policy`</span>, { requireSso }),</td></tr>
+              <tr><td class="ln">14</td><td class="src">    <span class="kw">async</span> <span class="fn">onMutate</span>(requireSso) {</td></tr>
+              <tr><td class="ln">15</td><td class="src">      <span class="kw">await</span> qc.<span class="fn">cancelQueries</span>({ queryKey: key });</td></tr>
+              <tr><td class="ln">16</td><td class="src">      <span class="kw">const</span> prev = qc.<span class="fn">getQueryData</span>&lt;<span class="ty">SsoPolicy</span>&gt;(key);</td></tr>
+              <tr><td class="ln">17</td><td class="src">      qc.<span class="fn">setQueryData</span>(key, (p?: <span class="ty">SsoPolicy</span>) =&gt; p &amp;&amp; { ...p, requireSso });</td></tr>
+              <tr><td class="ln">18</td><td class="src">      <span class="kw">return</span> { prev };</td></tr>
+              <tr><td class="ln">19</td><td class="src">    },</td></tr>
+              <tr><td class="ln">20</td><td class="src">    <span class="fn">onError</span>(_err, _vars, ctx) {</td></tr>
+              <tr><td class="ln">21</td><td class="src">      <span class="kw">if</span> (ctx?.prev) qc.<span class="fn">setQueryData</span>(key, ctx.prev); <span class="cm">// rollback 409</span></td></tr>
+              <tr><td class="ln">22</td><td class="src">    },</td></tr>
+              <tr><td class="ln">23</td><td class="src">    <span class="fn">onSettled</span>: () =&gt; qc.<span class="fn">invalidateQueries</span>({ queryKey: key }),</td></tr>
+              <tr><td class="ln">24</td><td class="src">  });</td></tr>
+              <tr><td class="ln">25</td><td class="src">}</td></tr>
+            </table>
+          </div>
+
+          <div class="editor-pane">
+            <table class="code-table">
+              <tr><td class="ln">1</td><td class="src">ROLE_RANK = {<span class="str">"admin"</span>: 3, <span class="str">"editor"</span>: 2, <span class="str">"viewer"</span>: 1}</td></tr>
+              <tr><td class="ln">2</td><td class="src"></td></tr>
+              <tr><td class="ln">3</td><td class="src"><span class="kw">def</span> <span class="fn">resolve_oidc_role</span>(claims: <span class="ty">dict</span>, cfg: <span class="ty">OidcConfig</span>) -&gt; <span class="ty">str</span>:</td></tr>
+              <tr class="hl-line"><td class="ln">4</td><td class="src">    <span class="kw">if not</span> claims.<span class="fn">get</span>(<span class="str">"email_verified"</span>):</td></tr>
+              <tr class="hl-line"><td class="ln">5</td><td class="src">        <span class="kw">raise</span> <span class="fn">HTTPException</span>(403, <span class="str">"Unverified email refused"</span>)</td></tr>
+              <tr><td class="ln">6</td><td class="src">    matched = [</td></tr>
+              <tr><td class="ln">7</td><td class="src">        cfg.role_mappings[g] <span class="kw">for</span> g <span class="kw">in</span> claims.<span class="fn">get</span>(<span class="str">"groups"</span>, [])</td></tr>
+              <tr><td class="ln">8</td><td class="src">        <span class="kw">if</span> g <span class="kw">in</span> cfg.role_mappings</td></tr>
+              <tr><td class="ln">9</td><td class="src">    ]</td></tr>
+              <tr><td class="ln">10</td><td class="src">    <span class="cm"># Most privileged role wins on every sign-in</span></td></tr>
+              <tr class="hl-line"><td class="ln">11</td><td class="src">    <span class="kw">return</span> <span class="fn">max</span>(matched, key=ROLE_RANK.get, default=cfg.default_role)</td></tr>
+              <tr><td class="ln">12</td><td class="src"></td></tr>
+              <tr><td class="ln">13</td><td class="src"><span class="ty">@router.patch</span>(<span class="str">"/bff/v1/auth/sso/policy"</span>)</td></tr>
+              <tr><td class="ln">14</td><td class="src"><span class="kw">async def</span> <span class="fn">update_sso_policy</span>(</td></tr>
+              <tr><td class="ln">15</td><td class="src">    body: <span class="ty">SsoPolicyPatch</span>,</td></tr>
+              <tr><td class="ln">16</td><td class="src">    actor: <span class="ty">Principal</span> = <span class="fn">Depends</span>(<span class="fn">require_role</span>(<span class="str">"admin"</span>)),</td></tr>
+              <tr><td class="ln">17</td><td class="src">):</td></tr>
+              <tr><td class="ln">18</td><td class="src">    approved = <span class="kw">await</span> db.<span class="fn">list_approved_domains</span>(actor.org_id)</td></tr>
+              <tr><td class="ln">19</td><td class="src">    <span class="kw">if</span> body.require_sso <span class="kw">and not</span> approved:</td></tr>
+              <tr><td class="ln">20</td><td class="src">        <span class="kw">raise</span> <span class="fn">HTTPException</span>(409, <span class="str">"Approve a domain first"</span>)</td></tr>
+              <tr><td class="ln">21</td><td class="src">    policy = <span class="kw">await</span> db.<span class="fn">set_sso_policy</span>(actor.org_id, body.require_sso)</td></tr>
+              <tr><td class="ln">22</td><td class="src">    <span class="kw">await</span> audit.<span class="fn">record</span>(actor, <span class="str">"sso.policy.updated"</span>, approved)</td></tr>
+              <tr><td class="ln">23</td><td class="src">    <span class="kw">return</span> policy</td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Overlay: Desktop Motus SSO UI -->
+      <div class="ui-layer" id="uiLayer">
+        <div class="desktop-ui" id="desktopUi">
+          <header class="topbar">
+            <div class="top-left">
+              <span class="brand-mark">
+                <svg width="26" height="21" viewBox="0 0 64 50" fill="none" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="mB" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#172B24"/><stop offset="100%" stop-color="#1E3A30"/></linearGradient>
+                    <linearGradient id="mR" x1="1" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#27634F"/><stop offset="100%" stop-color="#1B4A3A"/></linearGradient>
+                    <linearGradient id="mF" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3D8B6E"/><stop offset="100%" stop-color="#27634F"/></linearGradient>
+                  </defs>
+                  <path d="M4 13.5C4 11.2 5.4 9.5 7.5 9.5L16.5 16.5V39.2C16.5 40.3 15.9 41.3 14.9 41.9L5.8 47.4C4.9 47.9 4 47.3 4 46.2V13.5Z" fill="url(#mB)"/>
+                  <path d="M60 13.5C60 11.2 58.6 9.5 56.5 9.5L47.5 16.5V39.2C47.5 40.3 48.1 41.3 49.1 41.9L58.2 47.4C59.1 47.9 60 47.3 60 46.2V13.5Z" fill="url(#mB)"/>
+                  <path d="M58.4 10.6L46.4 3.4C45.3 2.7 43.9 2.9 43.0 3.8L27.2 19.6L35.8 28.2L57.8 11.8C58.6 11.2 58.9 10.9 58.4 10.6Z" fill="url(#mR)"/>
+                  <path d="M31.6 15.2L38.2 21.8L35.4 25.0L28.8 18.4Z" fill="#0B3B37" opacity="0.28"/>
+                  <path d="M5.6 10.6L17.6 3.4C18.7 2.7 20.1 2.9 21.0 3.8L39.6 22.4L34.4 27.6C33.7 28.3 32.8 28.7 31.8 28.7H29.4C28.4 28.7 27.5 28.3 26.8 27.6L6.2 11.8C5.4 11.2 5.1 10.9 5.6 10.6Z" fill="url(#mF)"/>
+                </svg>
+                MOTUS
+              </span>
+
+              <nav class="pill-nav">
+                <span class="nav-pill">Overview</span>
+                <span class="nav-pill">BOMs</span>
+                <span class="nav-pill">Vulnerabilities</span>
+                <span class="nav-pill active">Administration</span>
+              </nav>
+            </div>
+
+            <div class="top-right">
+              <span class="top-chip">Strider-X4 Rover · v2.1.4 <span style="opacity:0.45;">▾</span></span>
+              <span class="icon-circle">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2.5a3.5 3.5 0 0 1 3.5 3.5v2.4l1.2 1.8H3.3l1.2-1.8V6A3.5 3.5 0 0 1 8 2.5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M6.6 12.2a1.6 1.6 0 0 0 2.8 0" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+              </span>
+              <span class="av-single">CT</span>
+            </div>
+          </header>
+
+          <div class="workspace">
+            <aside class="icon-rail">
+              <div class="rail-group">
+                <span class="rail-ico"><svg width="17" height="17" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.35"/><path d="M8 8L11 5.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg></span>
+                <span class="rail-ico"><svg width="17" height="17" viewBox="0 0 16 16" fill="none"><rect x="2.5" y="3" width="11" height="10" rx="2" stroke="currentColor" stroke-width="1.35"/><path d="M5.5 6.5h5M5.5 9.5h3.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg></span>
+                <span class="rail-ico"><svg width="17" height="17" viewBox="0 0 16 16" fill="none"><path d="M3 11.5L6.2 8.2L8.8 10.4L13 5.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                <span class="rail-ico is-active"><svg width="17" height="17" viewBox="0 0 16 16" fill="none"><rect x="3.5" y="7" width="9" height="6" rx="1.6" stroke="currentColor" stroke-width="1.35"/><path d="M5.5 7V5.2a2.5 2.5 0 0 1 5 0V7" stroke="currentColor" stroke-width="1.35"/></svg></span>
+              </div>
+              <div class="rail-group">
+                <span class="rail-ico"><svg width="17" height="17" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="2.2" stroke="currentColor" stroke-width="1.35"/><path d="M8 2.2v1.6M8 12.2v1.6M2.2 8h1.6M12.2 8h1.6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg></span>
+                <span class="rail-ico"><svg width="17" height="17" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.35"/><path d="M6.8 6.4a1.3 1.3 0 1 1 2.2.9c-.4.4-.9.7-.9 1.3v.3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></span>
+              </div>
+            </aside>
+
+            <div class="sso-main">
+              <div class="sso-left">
+                <div class="page-head">
+                  <div>
+                    <h1 class="page-h1">Single Sign-On</h1>
+                    <p class="page-sub">Configure corporate OIDC identity providers, approved domains, and RBAC group mappings</p>
+                  </div>
+                  <span class="btn-primary">+ Add provider</span>
+                </div>
+
+                <div class="sso-card">
+                  <table class="sso-table">
+                    <thead>
+                      <tr>
+                        <th>Provider</th>
+                        <th>Approved domains</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td class="sso-name">Corporate OIDC SSO</td>
+                        <td>northstar-bot.io, labs.northstar-bot.io</td>
+                        <td><span class="tag tag-teal">Enabled</span></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <div class="sso-card">
+                  <div class="policy-row">
+                    <div class="toggle-on"><div class="toggle-knob"></div></div>
+                    <div>
+                      <div class="policy-title">Require single sign-on</div>
+                      <p class="policy-desc">
+                        Users at approved domains must sign in with single sign-on; password sign-in is disabled.
+                        Platform recovery accounts keep password access.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="sso-card" style="flex:1; display:flex; flex-direction:column;">
+                  <div class="policy-title">Approved domains</div>
+                  <p class="page-sub" style="margin-top:4px;">DNS-verified domains enforced by the SSO policy guard</p>
+                  <div class="domain-list">
+                    <div class="domain-item">
+                      <div>northstar-bot.io <span class="domain-meta">Primary · 142 members</span></div>
+                      <span class="tag tag-teal">Verified</span>
+                    </div>
+                    <div class="domain-item">
+                      <div>labs.northstar-bot.io <span class="domain-meta">R&amp;D Sandbox · 28 members</span></div>
+                      <span class="tag tag-teal">Verified</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <aside class="oidc-drawer">
+                <div class="dr-head">
+                  <span class="dr-title">Corporate OIDC SSO</span>
+                  <span class="icon-circle" style="width:32px;height:32px;">×</span>
+                </div>
+
+                <div class="dr-facts">
+                  <span class="dr-k">Status</span><span class="dr-v"><span class="tag tag-teal">Enabled</span></span>
+                  <span class="dr-k">Issuer</span><span class="dr-v">https://id.northstar-bot.io/oauth2/default</span>
+                  <span class="dr-k">Domains</span><span class="dr-v">northstar-bot.io <span class="tag tag-teal" style="margin-left:6px;">Approved</span></span>
+                  <span class="dr-k">Unverified email</span><span class="dr-v">Refused (403)</span>
+                  <span class="dr-k">Default role</span><span class="dr-v">viewer</span>
+                </div>
+
+                <div class="dr-sep"></div>
+
+                <div>
+                  <div class="dr-subhead">Group to role mappings</div>
+                  <p class="dr-note">A user gets the most privileged role any of their OIDC groups maps to, evaluated at every sign-in.</p>
+                  <table class="map-table">
+                    <thead>
+                      <tr><th>Group claim</th><th>Assigned role</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr><td>sec-platform-admins</td><td><span class="tag tag-teal">admin</span></td></tr>
+                      <tr><td>robotics-security-eng</td><td><span class="tag tag-gray">editor</span></td></tr>
+                      <tr><td>security-auditors</td><td><span class="tag tag-gray">viewer</span></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <div class="dr-foot">
+                  <span>Last synced · 4 min ago</span>
+                  <span class="btn-ghost">Test connection</span>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Peel Divider -->
+      <div class="divider">
+        <div class="handle-knob" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+            <path d="M5.5 4.5L2 8l3.5 3.5M10.5 4.5L14 8l-3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="mode-pill" role="tablist" aria-label="View mode">
+      <button class="mode-btn is-active" id="btnUi" type="button">UI &amp; UX Craft</button>
+      <button class="mode-btn" id="btnSplit" type="button">Split View</button>
+      <button class="mode-btn" id="btnCode" type="button">Full-Stack Code</button>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const frame = document.getElementById('frame');
+  const desktopUi = document.getElementById('desktopUi');
+  const btnUi = document.getElementById('btnUi');
+  const btnSplit = document.getElementById('btnSplit');
+  const btnCode = document.getElementById('btnCode');
+
+  function fitUi() {
+    const scale = Math.min(frame.clientWidth / 1440, frame.clientHeight / 882);
+    desktopUi.style.transform = `translate(-50%, -50%) scale(${scale})`;
+  }
+  new ResizeObserver(fitUi).observe(frame);
+  fitUi();
+
+  let autoTimer = null;
+  let stepIndex = 0;
+  let isDragging = false;
+  let resumeTimer = null;
+
+  const sequence = [
+    { pct: 97, hold: 2300 },
+    { pct: 50, hold: 2400 },
+    { pct: 0,  hold: 3600 },
+  ];
+
+  function updateButtons(pct) {
+    btnUi.classList.toggle('is-active', pct >= 72);
+    btnSplit.classList.toggle('is-active', pct > 26 && pct < 72);
+    btnCode.classList.toggle('is-active', pct <= 26);
+  }
+
+  function setSplit(pct) {
+    const clamped = Math.max(0, Math.min(100, pct));
+    frame.style.setProperty('--split', clamped.toFixed(1) + '%');
+    updateButtons(clamped);
+  }
+
+  function runAuto() {
+    clearTimeout(autoTimer);
+    const current = sequence[stepIndex];
+    setSplit(current.pct);
+    stepIndex = (stepIndex + 1) % sequence.length;
+    autoTimer = setTimeout(runAuto, current.hold);
+  }
+
+  function pauseAuto(resumeDelay = 6500) {
+    clearTimeout(autoTimer);
+    clearTimeout(resumeTimer);
+    resumeTimer = setTimeout(() => {
+      stepIndex = 1;
+      runAuto();
+    }, resumeDelay);
+  }
+
+  function updateFromPointer(clientX) {
+    const rect = frame.getBoundingClientRect();
+    const pct = ((clientX - rect.left) / rect.width) * 100;
+    setSplit(pct);
+  }
+
+  frame.addEventListener('pointerdown', (e) => {
+    isDragging = true;
+    frame.classList.add('is-dragging');
+    frame.setPointerCapture(e.pointerId);
+    clearTimeout(autoTimer);
+    clearTimeout(resumeTimer);
+    updateFromPointer(e.clientX);
+  });
+
+  frame.addEventListener('pointermove', (e) => {
+    if (!isDragging) return;
+    updateFromPointer(e.clientX);
+  });
+
+  function endDrag() {
+    if (!isDragging) return;
+    isDragging = false;
+    frame.classList.remove('is-dragging');
+    pauseAuto(7000);
+  }
+
+  frame.addEventListener('pointerup', endDrag);
+  frame.addEventListener('pointercancel', endDrag);
+
+  btnUi.addEventListener('click', () => { setSplit(97); pauseAuto(); });
+  btnSplit.addEventListener('click', () => { setSplit(50); pauseAuto(); });
+  btnCode.addEventListener('click', () => { setSplit(0); pauseAuto(); });
+
+  setTimeout(() => {
+    stepIndex = 1;
+    runAuto();
+  }, 1500);
+})();
+</script>
+</body>
+</html>

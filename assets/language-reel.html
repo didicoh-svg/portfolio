@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Design System · Specimen &amp; X-Ray Reel</title>
+<style>
+  /* Unified Light Mode Design System Tokens (0px Radius · Segoe UI) */
+  :root {
+    --m-bg:           #F4F6F5; /* Light canvas */
+    --m-bg-deep:      #ECF1EE; /* Blueprint canvas */
+    --m-surface:      #FFFFFF; /* Primary surface */
+    --m-panel:        #F7F9F8; /* Secondary panel */
+    --m-border:       #C5D1CB; /* Structural border */
+    --m-border-dim:   #DCE4DF; /* Subtle border */
+
+    --m-text:         #172B24;
+    --m-text-primary: rgba(23, 43, 36, 0.92);
+    --m-text-sec:     rgba(23, 43, 36, 0.64);
+    --m-text-muted:   #698077;
+
+    --m-blue:         #27634F; /* Primary interactive (Pine/50) */
+    --m-blue-40:      #27634F; /* Link / focus / active */
+    --m-blue-bg:      rgba(59, 98, 126, 0.08); /* Info banner tint */
+    --m-info:         #3B627E; /* Info semantic (Slate/50) */
+    --m-red:          #B83B33; /* Emphasis button (Rust/50) */
+    --m-red-40:       #B83B33; /* Error semantic */
+    --m-red-bg:       rgba(184, 59, 51, 0.07);
+    --m-amber:        #EA9200; /* Warning semantic (Amber/50) */
+    --m-amber-bg:     rgba(234, 146, 0, 0.09);
+    --m-green:        #27634F; /* Success semantic */
+    --m-spec:         #C2412D; /* Architectural redline vermilion */
+    --m-cyan:         #3B627E; /* Blueprint slate */
+
+    --font-ui: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--m-bg);
+    color: var(--m-text);
+    font-family: var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  .shell {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: var(--m-bg);
+    background-image:
+      linear-gradient(rgba(23, 43, 36, 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(23, 43, 36, 0.045) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  /* Minimal Architectural Top Rail */
+  .topbar {
+    height: 40px;
+    padding: 0 20px;
+    background: rgba(255, 255, 255, 0.94);
+    border-bottom: 1px solid var(--m-border-dim);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    z-index: 10;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--m-text);
+  }
+
+  .brand-sq {
+    width: 10px;
+    height: 10px;
+    border: 1.5px solid var(--m-blue-40);
+    background: rgba(39, 99, 79, 0.16);
+    flex-shrink: 0;
+  }
+
+  .tabs {
+    display: flex;
+    align-items: stretch;
+    height: 40px;
+    gap: 4px;
+  }
+
+  .tab {
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--m-text-muted);
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    transition: color 200ms ease, border-color 200ms ease;
+  }
+
+  .tab b {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 500;
+    opacity: 0.65;
+  }
+
+  .tab:hover { color: var(--m-text-primary); }
+  .tab.active {
+    color: var(--m-text);
+    border-bottom-color: var(--m-blue-40);
+  }
+  .tab.active b { color: var(--m-blue-40); opacity: 1; }
+
+  .meta-right {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--m-text-muted);
+    letter-spacing: 0.03em;
+  }
+
+  /* Viewport */
+  .viewport {
+    position: relative;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  .track {
+    display: flex;
+    width: 300%;
+    height: 100%;
+    transition: transform 780ms var(--ease);
+  }
+
+  .scene {
+    width: 33.3333%;
+    height: 100%;
+    padding: 22px 28px 34px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+  }
+
+  /* Authentic System Primitives (0px radius everywhere except status circle) */
+  .m-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 9px 14px;
+    border: 1px solid var(--m-border);
+    background: var(--m-surface);
+    font-size: 12.5px;
+    line-height: 18px;
+    color: var(--m-text-primary);
+    transition: border-color 300ms ease, background 300ms ease;
+  }
+
+  .m-banner.is-err  { border-color: rgba(184, 59, 51, 0.52); background: linear-gradient(90deg, var(--m-red-bg), #FFFFFF 48%); }
+  .m-banner.is-warn { border-color: rgba(234, 146, 0, 0.58); background: linear-gradient(90deg, var(--m-amber-bg), #FFFFFF 48%); }
+  .m-banner.is-info { border-color: rgba(59, 98, 126, 0.52); background: linear-gradient(90deg, var(--m-blue-bg), #FFFFFF 48%); }
+
+  .m-b-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .m-ico {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    color: #0F1219;
+    flex-shrink: 0;
+  }
+
+  .m-ico.err  { background: var(--m-red-40); color: #fff; }
+  .m-ico.warn { background: var(--m-amber); color: #fff; }
+  .m-ico.info { background: var(--m-info); color: #fff; }
+
+  .m-link {
+    color: var(--m-blue-40);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .m-b-right {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    flex-shrink: 0;
+    font-size: 11.5px;
+    color: var(--m-text-sec);
+  }
+
+  .m-btn {
+    height: 28px;
+    padding: 0 12px;
+    font-size: 12px;
+    font-weight: 500;
+    border: 1px solid var(--m-border);
+    background: var(--m-panel);
+    color: var(--m-text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 240ms var(--ease);
+  }
+
+  .m-btn.sm { height: 24px; padding: 0 10px; font-size: 11.5px; background: #FFFFFF; }
+  .m-btn.emphasis { background: var(--m-red); border-color: var(--m-red); color: #fff; }
+  .m-btn.primary  { background: var(--m-blue); border-color: var(--m-blue); color: #fff; }
+  .m-btn.is-focus { outline: 1px solid var(--m-blue-40); outline-offset: 2px; }
+
+  /* Square Toggle (0px radius) */
+  .m-toggle {
+    width: 34px;
+    height: 18px;
+    background: #DCE4DF;
+    border: 1px solid var(--m-border);
+    position: relative;
+    transition: background 260ms var(--ease), border-color 260ms var(--ease);
+  }
+
+  .m-toggle::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 12px;
+    height: 12px;
+    background: #FFFFFF;
+    transition: transform 260ms var(--ease);
+  }
+
+  .m-toggle.on {
+    background: var(--m-blue);
+    border-color: var(--m-blue);
+  }
+
+  .m-toggle.on::after {
+    transform: translateX(16px);
+  }
+
+  /* ==========================================
+     SCENE 1: AUTHENTIC SPECIMEN PLINTH
+     ========================================== */
+  .s1-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 820px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .spec-label {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--m-text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 7px;
+  }
+
+  .spec-label span:last-child {
+    color: rgba(39, 99, 79, 0.78);
+  }
+
+  .banner-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .s1-lower {
+    display: grid;
+    grid-template-columns: 204px 1fr 220px;
+    gap: 16px;
+    align-items: stretch;
+  }
+
+  .plinth {
+    background: #FFFFFF;
+    border: 1px solid var(--m-border-dim);
+    padding: 13px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  /* System Calendar */
+  .cal-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--m-text);
+    padding-bottom: 4px;
+  }
+
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 1px;
+    text-align: center;
+    font-size: 10px;
+  }
+
+  .cal-dow { color: var(--m-text-muted); font-size: 9px; padding-bottom: 4px; }
+  .cal-d {
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--m-text-primary);
+    transition: background 300ms ease, color 300ms ease;
+  }
+
+  .cal-d.off { color: rgba(23, 43, 36, 0.25); }
+  .cal-d.range { background: rgba(39, 99, 79, 0.13); color: var(--m-blue); font-weight: 600; }
+  .cal-d.edge { background: var(--m-blue); color: #fff; font-weight: 600; }
+
+  /* Center Controls & Toggles Specimen */
+  .ctrl-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+
+  .ctrl-row .m-btn {
+    padding: 0 9px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .tog-matrix {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border-top: 1px solid var(--m-border-dim);
+    padding-top: 10px;
+  }
+
+  .tog-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--m-text-sec);
+  }
+
+  .status-dot {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--m-text-primary);
+  }
+
+  .status-dot i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--m-green);
+  }
+
+  .status-dot.err i { background: var(--m-red-40); }
+
+  /* Right Tabs + Search Input Specimen */
+  .m-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--m-border-dim);
+  }
+
+  .m-tab {
+    flex: 1;
+    text-align: center;
+    padding: 6px 4px;
+    font-size: 11px;
+    color: var(--m-text-muted);
+    border-bottom: 2px solid transparent;
+    transition: all 240ms ease;
+  }
+
+  .m-tab.active {
+    color: var(--m-text);
+    border-bottom-color: var(--m-blue-40);
+    background: rgba(39, 99, 79, 0.08);
+  }
+
+  .m-input {
+    height: 30px;
+    padding: 0 10px;
+    background: var(--m-bg);
+    border: 1px solid var(--m-blue-40);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--m-text);
+  }
+
+  .caret {
+    display: inline-block;
+    width: 1px;
+    height: 13px;
+    background: var(--m-blue-40);
+    vertical-align: middle;
+    margin-left: 1px;
+    animation: blink 1s steps(1) infinite;
+  }
+
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .token-chips {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    border-top: 1px solid var(--m-border-dim);
+    padding-top: 10px;
+  }
+
+  .t-chip {
+    background: var(--m-bg);
+    border: 1px solid var(--m-border-dim);
+    padding: 5px 7px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: var(--m-text-sec);
+  }
+
+  .t-sw {
+    width: 8px;
+    height: 8px;
+    flex-shrink: 0;
+  }
+
+  /* ==========================================
+     SCENE 2: X-RAY ANATOMY DISSECTION
+     ========================================== */
+  .s2-wrap {
+    max-width: 800px;
+    width: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .xray-stage {
+    position: relative;
+    background: #FFFFFF;
+    border: 1px solid var(--m-border);
+    padding: 58px 34px 46px;
+    background-image:
+      linear-gradient(rgba(39, 99, 79, 0.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(39, 99, 79, 0.055) 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+
+  .xray-corner {
+    position: absolute;
+    top: 10px;
+    left: 14px;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    color: var(--m-cyan);
+    text-transform: uppercase;
+  }
+
+  .xray-metrics {
+    position: absolute;
+    top: 10px;
+    right: 14px;
+    display: flex;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: var(--m-spec);
+  }
+
+  .xray-banner-box {
+    position: relative;
+  }
+
+  /* Redline dimension brackets */
+  .dim-left {
+    position: absolute;
+    left: -22px;
+    top: 0;
+    bottom: 0;
+    width: 10px;
+    border-top: 1px solid var(--m-spec);
+    border-bottom: 1px solid var(--m-spec);
+    border-left: 1px solid var(--m-spec);
+  }
+
+  .dim-left span {
+    position: absolute;
+    left: -24px;
+    top: 50%;
+    transform: translateY(-50%) rotate(-90deg);
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--m-spec);
+    white-space: nowrap;
+  }
+
+  .dim-bottom {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: rgba(194, 65, 45, 0.85);
+  }
+
+  .anat-slot {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .x-pin {
+    position: absolute;
+    top: -30px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 19px;
+    height: 19px;
+    background: var(--m-surface);
+    border: 1px solid var(--m-border);
+    color: var(--m-text-muted);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 280ms var(--ease);
+  }
+
+  .x-pin::after {
+    content: '';
+    position: absolute;
+    top: 18px;
+    left: 50%;
+    width: 1px;
+    height: 12px;
+    background: var(--m-border);
+    transition: background 280ms ease;
+  }
+
+  .x-pin.lit {
+    background: var(--m-spec);
+    border-color: var(--m-spec);
+    color: #fff;
+    transform: translateX(-50%) scale(1.1);
+  }
+
+  .x-pin.lit::after {
+    background: var(--m-spec);
+  }
+
+  .xray-legend {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+  }
+
+  .xl-cell {
+    background: var(--m-surface);
+    border: 1px solid var(--m-border-dim);
+    padding: 10px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: all 260ms var(--ease);
+  }
+
+  .xl-cell.lit {
+    border-color: var(--m-spec);
+    background: rgba(194, 65, 45, 0.07);
+  }
+
+  .xl-num {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--m-text-muted);
+  }
+
+  .xl-cell.lit .xl-num { color: var(--m-spec); font-weight: 700; }
+
+  .xl-name {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--m-text);
+  }
+
+  .xl-rule {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: var(--m-text-muted);
+  }
+
+  /* ==========================================
+     SCENE 3: DESIGN-TO-CODE CONTRACT
+     ========================================== */
+  .s3-wrap {
+    max-width: 820px;
+    width: 100%;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1.05fr 40px 1fr;
+    gap: 0;
+    align-items: center;
+  }
+
+  .c-panel {
+    background: var(--m-surface);
+    border: 1px solid var(--m-border);
+    padding: 18px 18px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .c-panel.is-code {
+    background: var(--m-bg-deep);
+    border-color: rgba(39, 99, 79, 0.35);
+  }
+
+  .c-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--m-text-muted);
+  }
+
+  .c-head .tag {
+    color: var(--m-blue-40);
+  }
+
+  .fg-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-top: 1px solid var(--m-border-dim);
+    font-size: 11px;
+  }
+
+  .fg-table th {
+    text-align: left;
+    font-weight: 600;
+    font-size: 10px;
+    letter-spacing: 0.02em;
+    color: var(--m-text);
+    background: #F0F3F1;
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--m-border-dim);
+  }
+
+  .fg-table td {
+    padding: 7px 10px;
+    border-bottom: 1px solid #E5ECE8;
+    background: #FFFFFF;
+    vertical-align: middle;
+  }
+
+  .fg-table td:first-child {
+    color: var(--m-text-sec);
+    font-weight: 500;
+    width: 38%;
+  }
+
+  .fg-table td:last-child {
+    color: var(--m-text);
+  }
+
+  .fg-table tr:last-child td {
+    border-bottom: 1px solid var(--m-border-dim);
+  }
+
+  .c-bridge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .c-bridge-line {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, var(--m-border), var(--m-blue-40));
+  }
+
+  .c-bridge-dot {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--m-blue-40);
+    background: var(--m-bg);
+    border: 1px solid rgba(39, 99, 79, 0.35);
+    padding: 3px 6px;
+  }
+
+  .code-block {
+    background: #FFFFFF;
+    border: 1px solid var(--m-border-dim);
+    padding: 12px 13px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.65;
+    color: #172B24;
+  }
+
+  .code-block .k { color: #27634F; font-weight: 600; }
+  .code-block .s { color: #D98200; }
+  .code-block .c { color: var(--m-text-muted); }
+
+  .c-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--m-text-muted);
+    padding-top: 4px;
+  }
+
+  .c-foot strong { color: var(--m-green); font-weight: 600; }
+
+  /* Bottom Progress Dots */
+  .dots {
+    position: absolute;
+    bottom: 11px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 6px;
+    z-index: 20;
+  }
+
+  .dot {
+    width: 20px;
+    height: 2px;
+    background: rgba(23, 43, 36, 0.16);
+    border: none;
+    cursor: pointer;
+    transition: all 280ms var(--ease);
+  }
+
+  .dot.active {
+    width: 34px;
+    background: var(--m-blue-40);
+  }
+</style>
+</head>
+<body>
+<div class="shell" id="shell">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-sq"></span>
+      <span>Core UI System</span>
+    </div>
+    <nav class="tabs" aria-label="Specimen views">
+      <span class="tab active" data-go="0"><b>01</b> Specimen</span>
+      <span class="tab" data-go="1"><b>02</b> X-Ray Anatomy</span>
+      <span class="tab" data-go="2"><b>03</b> Spec Contract</span>
+    </nav>
+    <span class="meta-right">0px Radius · Light Spec · System</span>
+  </header>
+
+  <div class="viewport">
+    <div class="track" id="track">
+
+      <!-- SCENE 1: System Component Specimen -->
+      <section class="scene" id="scene-0">
+        <div class="s1-wrap">
+          <div>
+            <div class="spec-label">
+              <span>Banner · Outline Variants</span>
+              <span>border-radius: 0 · 1px semantic stroke</span>
+            </div>
+            <div class="banner-stack">
+              <div class="m-banner is-err">
+                <div class="m-b-left">
+                  <span class="m-ico err">×</span>
+                  <span><b>Critical:</b> Policy drift detected across production nodes. <a class="m-link">View detail</a></span>
+                </div>
+                <div class="m-b-right">
+                  <span class="m-btn sm">Action</span>
+                  <span>1/2</span>
+                  <span>×</span>
+                </div>
+              </div>
+              <div class="m-banner is-warn">
+                <div class="m-b-left">
+                  <span class="m-ico warn">!</span>
+                  <span><b>Important:</b> Unverified firmware image queued for review. <a class="m-link">View detail</a></span>
+                </div>
+                <div class="m-b-right">
+                  <span class="m-btn sm">Action</span>
+                  <span>1/2</span>
+                  <span>×</span>
+                </div>
+              </div>
+              <div class="m-banner is-info">
+                <div class="m-b-left">
+                  <span class="m-ico info">i</span>
+                  <span><b>Notice:</b> Component guidelines synced to live docs. <a class="m-link">View detail</a></span>
+                </div>
+                <div class="m-b-right">
+                  <span class="m-btn sm">Action</span>
+                  <span>1/2</span>
+                  <span>×</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="s1-lower">
+            <!-- Date Picker Specimen -->
+            <div class="plinth">
+              <div>
+                <div class="spec-label"><span>Date Picker</span><span>Range</span></div>
+                <div class="cal-top"><span>‹</span><span>July 2026</span><span>›</span></div>
+                <div class="cal-grid" id="calGrid">
+                  <span class="cal-dow">Su</span><span class="cal-dow">Mo</span><span class="cal-dow">Tu</span><span class="cal-dow">We</span><span class="cal-dow">Th</span><span class="cal-dow">Fr</span><span class="cal-dow">Sa</span>
+                  <span class="cal-d off">29</span><span class="cal-d off">30</span><span class="cal-d">1</span><span class="cal-d">2</span><span class="cal-d">3</span><span class="cal-d">4</span><span class="cal-d">5</span>
+                  <span class="cal-d">6</span><span class="cal-d edge" data-d="7">7</span><span class="cal-d range" data-d="8">8</span><span class="cal-d range" data-d="9">9</span><span class="cal-d range" data-d="10">10</span><span class="cal-d range" data-d="11">11</span><span class="cal-d range" data-d="12">12</span>
+                  <span class="cal-d range" data-d="13">13</span><span class="cal-d range" data-d="14">14</span><span class="cal-d range" data-d="15">15</span><span class="cal-d edge" data-d="16">16</span><span class="cal-d">17</span><span class="cal-d">18</span><span class="cal-d">19</span>
+                  <span class="cal-d">20</span><span class="cal-d">21</span><span class="cal-d">22</span><span class="cal-d">23</span><span class="cal-d">24</span><span class="cal-d">25</span><span class="cal-d">26</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Buttons & Square Toggles Specimen -->
+            <div class="plinth">
+              <div>
+                <div class="spec-label"><span>Button &amp; Toggle</span><span>States</span></div>
+                <div class="ctrl-row">
+                  <span class="m-btn">+</span>
+                  <span class="m-btn emphasis">+ Emphasis</span>
+                  <span class="m-btn primary" id="focusBtn">+ Button</span>
+                  <span class="m-btn">Default</span>
+                </div>
+              </div>
+              <div class="tog-matrix">
+                <div class="tog-line">
+                  <span class="status-dot"><i></i>Strict token check</span>
+                  <div class="m-toggle on" id="tog1"></div>
+                </div>
+                <div class="tog-line">
+                  <span class="status-dot"><i></i>Figma ↔ MDX sync</span>
+                  <div class="m-toggle" id="tog2"></div>
+                </div>
+                <div class="tog-line">
+                  <span class="status-dot err"><i></i>Allow custom radius</span>
+                  <div class="m-toggle" id="tog3"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tabs, Input & Palette Tokens -->
+            <div class="plinth">
+              <div>
+                <div class="spec-label"><span>Tabs &amp; Input</span><span>Focus</span></div>
+                <div class="m-tabs" id="mTabs">
+                  <span class="m-tab active">Anatomy</span>
+                  <span class="m-tab">States</span>
+                  <span class="m-tab">Specs</span>
+                </div>
+              </div>
+              <div class="m-input">
+                <span>Search component<span class="caret"></span></span>
+                <span style="color:var(--m-text-muted);">×</span>
+              </div>
+              <div class="token-chips">
+                <div class="t-chip"><span class="t-sw" style="background:#FFFFFF;border:1px solid #C5D1CB;"></span>Paper/0</div>
+                <div class="t-chip"><span class="t-sw" style="background:#27634F;"></span>Pine/50</div>
+                <div class="t-chip"><span class="t-sw" style="background:#B83B33;"></span>Rust/50</div>
+                <div class="t-chip"><span class="t-sw" style="background:#EA9200;"></span>Amber/50</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 2: X-Ray Blueprint Anatomy -->
+      <section class="scene" id="scene-1">
+        <div class="s2-wrap">
+          <div class="xray-stage">
+            <span class="xray-corner">X-RAY · BANNER ANATOMY SPEC</span>
+            <div class="xray-metrics">
+              <span>radius: 0px</span>
+              <span>pad: 9px 14px</span>
+              <span>stroke: 1px</span>
+            </div>
+
+            <div class="xray-banner-box">
+              <div class="dim-left"><span>40px</span></div>
+              <div class="m-banner is-warn">
+                <div class="m-b-left">
+                  <span class="anat-slot">
+                    <span class="x-pin lit" data-p="0">1</span>
+                    <span class="m-ico warn">!</span>
+                  </span>
+                  <span class="anat-slot">
+                    <span class="x-pin" data-p="1">2</span>
+                    <span><b>Important:</b> Persistent contextual guidance without blocking flow.</span>
+                  </span>
+                  <span class="anat-slot">
+                    <span class="x-pin" data-p="2">3</span>
+                    <a class="m-link">View detail</a>
+                  </span>
+                </div>
+                <div class="m-b-right">
+                  <span class="anat-slot">
+                    <span class="x-pin" data-p="3">4</span>
+                    <span class="m-btn sm">Action</span>
+                  </span>
+                  <span class="anat-slot">
+                    <span class="x-pin" data-p="4">5</span>
+                    <span>1/2</span>
+                  </span>
+                  <span class="anat-slot">
+                    <span class="x-pin" data-p="5">6</span>
+                    <span>×</span>
+                  </span>
+                </div>
+              </div>
+              <div class="dim-bottom">
+                <span>gap: 8px · Segoe UI 14/20</span>
+                <span>1:1 mapped to @ui-system/banner</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="xray-legend">
+            <div class="xl-cell lit" data-l="0">
+              <span class="xl-num">01</span>
+              <span class="xl-name">Status Icon</span>
+              <span class="xl-rule">5 severities</span>
+            </div>
+            <div class="xl-cell" data-l="1">
+              <span class="xl-num">02</span>
+              <span class="xl-name">Message</span>
+              <span class="xl-rule">Max 2 lines</span>
+            </div>
+            <div class="xl-cell" data-l="2">
+              <span class="xl-num">03</span>
+              <span class="xl-name">Inline Link</span>
+              <span class="xl-rule">Pine/50</span>
+            </div>
+            <div class="xl-cell" data-l="3">
+              <span class="xl-num">04</span>
+              <span class="xl-name">Action</span>
+              <span class="xl-rule">1 button max</span>
+            </div>
+            <div class="xl-cell" data-l="4">
+              <span class="xl-num">05</span>
+              <span class="xl-name">Meta</span>
+              <span class="xl-rule">Queue pager</span>
+            </div>
+            <div class="xl-cell" data-l="5">
+              <span class="xl-num">06</span>
+              <span class="xl-name">Close</span>
+              <span class="xl-rule">Manual only</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 3: Shared Design-Code-AI Spec Contract -->
+      <section class="scene" id="scene-2">
+        <div class="s3-wrap">
+          <div class="c-panel">
+            <div class="c-head">
+              <span>Figma Guideline</span>
+              <span class="tag">Single Definition</span>
+            </div>
+            <div class="m-banner is-info" style="padding:7px 10px;font-size:11.5px;">
+              <div class="m-b-left">
+                <span class="m-ico info">i</span>
+                <span>Outline Banner · 6 slots</span>
+              </div>
+              <div class="m-b-right"><span class="m-btn sm">Action</span><span>×</span></div>
+            </div>
+            <table class="fg-table" aria-label="Banner specification table">
+              <thead>
+                <tr>
+                  <th>Property</th>
+                  <th>Specification</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Component</td><td>Banner</td></tr>
+                <tr><td>Variants</td><td>Global, Outline</td></tr>
+                <tr><td>Dismissal</td><td>Manual close only</td></tr>
+                <tr><td>Actions</td><td>Max 1 button</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="c-bridge">
+            <span class="c-bridge-dot">1:1</span>
+            <span class="c-bridge-line"></span>
+          </div>
+
+          <div class="c-panel is-code">
+            <div class="c-head">
+              <span>Published Guideline</span>
+              <span class="tag">Fumadocs MDX</span>
+            </div>
+            <div class="code-block">
+              <span class="c">---</span><br/>
+              <span class="k">component:</span> Banner<br/>
+              <span class="k">package:</span>&nbsp;&nbsp; <span class="s">"@ui-system/banner"</span><br/>
+              <span class="c">---</span><br/>
+              <span class="k">variants:</span>&nbsp; [global, outline]<br/>
+              <span class="k">dismissal:</span> manual-only<br/>
+              <span class="k">actions:</span>&nbsp;&nbsp; max 1 button
+            </div>
+            <div class="c-foot">
+              <span>Synced via figma-to-docs</span>
+              <strong>AI &amp; RD readable</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <div class="dots">
+    <button class="dot active" data-go="0" aria-label="Specimen"></button>
+    <button class="dot" data-go="1" aria-label="X-Ray Anatomy"></button>
+    <button class="dot" data-go="2" aria-label="Spec Contract"></button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const track = document.getElementById('track');
+  const tabs = Array.from(document.querySelectorAll('.tab'));
+  const dots = Array.from(document.querySelectorAll('.dot'));
+  const shell = document.getElementById('shell');
+
+  const params = new URLSearchParams(location.search);
+  let cur = Math.max(0, Math.min(2, parseInt(params.get('scene') || '0', 10) || 0));
+  let paused = params.get('paused') === '1';
+
+  function go(idx) {
+    cur = (idx + 3) % 3;
+    track.style.transform = `translateX(-${cur * 33.3333}%)`;
+    tabs.forEach((t, i) => t.classList.toggle('active', i === cur));
+    dots.forEach((d, i) => d.classList.toggle('active', i === cur));
+  }
+
+  tabs.forEach(t => t.addEventListener('click', () => go(+t.dataset.go)));
+  dots.forEach(d => d.addEventListener('click', () => go(+d.dataset.go)));
+  shell.addEventListener('mouseenter', () => { paused = true; });
+  shell.addEventListener('mouseleave', () => { if (params.get('paused') !== '1') paused = false; });
+
+  go(cur);
+
+  // Subtle living micro-interactions
+  let tick = 0;
+  const focusBtn = document.getElementById('focusBtn');
+  const tog2 = document.getElementById('tog2');
+  const mTabs = Array.from(document.querySelectorAll('#mTabs .m-tab'));
+  const pins = Array.from(document.querySelectorAll('.x-pin'));
+  const xlCells = Array.from(document.querySelectorAll('.xl-cell'));
+
+  setInterval(() => {
+    if (paused) return;
+    tick++;
+    if (focusBtn) focusBtn.classList.toggle('is-focus', tick % 2 === 0);
+    if (tog2) tog2.classList.toggle('on', tick % 3 === 1);
+    mTabs.forEach((t, i) => t.classList.toggle('active', i === (tick % 3)));
+    const pIdx = tick % 6;
+    pins.forEach((p, i) => p.classList.toggle('lit', i === pIdx));
+    xlCells.forEach((c, i) => c.classList.toggle('lit', i === pIdx));
+  }, 1150);
+
+  setInterval(() => {
+    if (paused) return;
+    go(cur + 1);
+  }, 5400);
+})();
+</script>
+</body>
+</html>

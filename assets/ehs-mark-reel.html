@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EHS Brand Mark — Geometric Construction</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+    background: #FAFBF9;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .gallery {
+    position: relative;
+    width: 100%; height: 100%;
+    background: radial-gradient(circle at 50% 50%, #FFFFFF 0%, #F7F9F6 78%, #F2F5F1 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  svg.plate {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .grid-line {
+    stroke: rgba(43, 107, 85, 0.24);
+    stroke-width: 0.9;
+    fill: none;
+  }
+  .grid-line-soft {
+    stroke: rgba(43, 107, 85, 0.14);
+    stroke-width: 0.85;
+    fill: none;
+  }
+  .grid-accent {
+    stroke: rgba(154, 178, 126, 0.72);
+    stroke-width: 1.05;
+    fill: none;
+  }
+  .dim-arrow {
+    stroke: rgba(43, 107, 85, 0.42);
+    stroke-width: 0.9;
+    fill: none;
+  }
+  .dim-label {
+    fill: rgba(43, 107, 85, 0.56);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .corner-circle {
+    stroke: rgba(196, 214, 166, 0.92);
+    stroke-width: 1.15;
+    fill: none;
+  }
+
+  /* Subtle alive breathing on the mark */
+  .mark-img {
+    filter: drop-shadow(0 16px 36px rgba(28, 72, 57, 0.10));
+  }
+</style>
+</head>
+<body>
+  <div class="gallery">
+    <!-- Vast whitespace 1280 x 800 gallery plate; hexagon centered at (640, 400), size 324 x 288 -->
+    <svg class="plate" viewBox="0 0 1280 800" preserveAspectRatio="xMidYMid meet" aria-label="Hexagonal Leaf Mark Construction Grid">
+      <defs>
+        <!-- Soft radial fade so grid lines dissolve delicately into the vast whitespace -->
+        <radialGradient id="lineFade" cx="50%" cy="50%" r="48%">
+          <stop offset="0%" stop-color="white" stop-opacity="1" />
+          <stop offset="68%" stop-color="white" stop-opacity="0.85" />
+          <stop offset="100%" stop-color="white" stop-opacity="0" />
+        </radialGradient>
+        <mask id="softMask">
+          <rect x="0" y="0" width="1280" height="800" fill="url(#lineFade)" />
+        </mask>
+        <marker id="arrL" viewBox="0 0 6 6" refX="1" refY="3" markerWidth="5" markerHeight="5" orient="auto">
+          <path d="M5 1L1 3L5 5" fill="none" stroke="rgba(43, 107, 85, 0.45)" stroke-width="1" />
+        </marker>
+        <marker id="arrR" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto">
+          <path d="M1 1L5 3L1 5" fill="none" stroke="rgba(43, 107, 85, 0.45)" stroke-width="1" />
+        </marker>
+      </defs>
+
+      <!--
+        Hexagon centered at (640, 400):
+        width = 324 (x: 478 .. 802), height = 288 (y: 256 .. 544)
+        Horizontal proportions: y = 81, 2y = 162, y = 81
+        Vertical guides: x = 478, 559, 721, 802
+        Horizontal guides: y = 256 (top), 400 (mid), 544 (bottom)
+      -->
+
+      <!-- Background construction lines (masked to fade softly into whitespace) -->
+      <g mask="url(#softMask)">
+        <!-- Vertical construction lines -->
+        <line class="grid-line" x1="478" y1="70" x2="478" y2="730" />
+        <line class="grid-line" x1="559" y1="70" x2="559" y2="730" />
+        <line class="grid-line" x1="721" y1="70" x2="721" y2="730" />
+        <line class="grid-line" x1="802" y1="70" x2="802" y2="730" />
+
+        <!-- Horizontal construction lines -->
+        <line class="grid-line" x1="160" y1="256" x2="1120" y2="256" />
+        <line class="grid-line" x1="160" y1="400" x2="1120" y2="400" />
+        <line class="grid-line" x1="160" y1="544" x2="1120" y2="544" />
+
+        <!-- 60-degree diagonal tangent construction lines (slope dy/dx = 144/81 = 1.7778) -->
+        <!-- Left lower edge tangent passing through (478, 400) -> (559, 544) -->
+        <line class="grid-line-soft" x1="305" y1="92" x2="660" y2="724" />
+        <!-- Inner leaf shadow axis passing through (640, 256) -> (802, 544) -->
+        <line class="grid-line-soft" x1="548" y1="92" x2="904" y2="724" />
+        <!-- Right upper edge tangent passing through (721, 256) -> (802, 400) -->
+        <line class="grid-line-soft" x1="629" y1="92" x2="985" y2="724" />
+      </g>
+
+      <!-- Clean Harmonized Hexagonal Leaf Mark -->
+      <image class="mark-img" href="ehs-hex-mark.png" x="478" y="256" width="324" height="288" preserveAspectRatio="xMidYMid meet" />
+
+      <!-- Foreground overlays on top of the mark -->
+      <g opacity="0.9">
+        <line stroke="rgba(220, 234, 227, 0.45)" stroke-width="0.9" x1="559" y1="256" x2="559" y2="544" />
+        <line stroke="rgba(220, 234, 227, 0.45)" stroke-width="0.9" x1="721" y1="256" x2="721" y2="544" />
+        <line stroke="rgba(220, 234, 227, 0.45)" stroke-width="0.9" x1="478" y1="400" x2="802" y2="400" />
+        <!-- Corner-radius geometric circle on right apex -->
+        <circle class="corner-circle" cx="771" cy="400" r="30.5" />
+      </g>
+
+      <!-- Proportional Dimension Annotations (y, 2y, y & 2½ x, 2½ x) -->
+      <g>
+        <!-- Top horizontal dimensions -->
+        <line class="dim-arrow" x1="484" y1="244" x2="553" y2="244" marker-start="url(#arrL)" marker-end="url(#arrR)" />
+        <text class="dim-label" x="518.5" y="232">y</text>
+
+        <line class="dim-arrow" x1="565" y1="244" x2="715" y2="244" marker-start="url(#arrL)" marker-end="url(#arrR)" />
+        <text class="dim-label" x="640" y="232">2y</text>
+
+        <line class="dim-arrow" x1="727" y1="244" x2="796" y2="244" marker-start="url(#arrL)" marker-end="url(#arrR)" />
+        <text class="dim-label" x="761.5" y="232">y</text>
+
+        <!-- Left vertical dimensions -->
+        <text class="dim-label" x="438" y="328">2½ x</text>
+        <text class="dim-label" x="438" y="472">2½ x</text>
+      </g>
+    </svg>
+  </div>
+</body>
+</html>

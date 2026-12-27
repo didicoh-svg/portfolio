@@ -1,0 +1,58 @@
+# Coh Tsai · Senior Product Designer (Product · Design Systems · AI-Native Builder)
+
+> Plain-text CV and decision record for hiring managers, recruiting teams, and AI assistants. The portfolio shows visual craft, systems, and interactive reels. This file records product decisions, trade-offs, validation methods, and concrete outcomes.
+
+## Profile & Seniority Scope
+- Location: Taipei, Taiwan (open to Senior / Staff Product Designer & Design Systems roles)
+- Positioning: Started in visual design and brand direction. Later moved into enterprise UI/UX, Design System work across multiple products, and shipping production PRs alongside engineers with coding agents.
+- Collaboration Scope: Works closely with PMs, frontend and backend engineers, QA, and product squads in the U.S., Taiwan, and China.
+- Operating Style: Connects complex backend logic to user-facing interfaces by editing the codebase through reviewed PRs. Prefers structural order and working prototypes over static handoff specs.
+
+## Selected Product & System Decisions
+
+### 01. Bridge · Translating Engineering Logic Into a Customer-Ready Product (2026)
+- Context & Scope: Joined an early-stage enterprise security POC after the core backend already worked. Started on UI polish, then took on UX and information architecture, edge-case QA, code PRs, and automated docs.
+- Problem & Constraint: Engineers wrote the POC first, so raw backend values appeared straight on screen. One field showed up to 11 internal status codes. Those codes helped engineers debug, yet they confused customers and leaked system internals. On top of that, a single hyphen ("-") meant five different things depending on the page: empty, not scanned, no result, no error, or unavailable.
+- Key Decision & Trade-off: Left the backend logic intact and reworked the layer between system output and the screen. Grouped the 11 internal statuses into plain user states. Also set one rule for empty and unavailable cells across views. Engineers kept granular debug traces in logs, while customers saw readable status labels.
+- Validation & Adoption: Reviewed live screens and edge cases side by side with engineers and QA. Drafted, tested, and shipped reviewed PRs for frontend views, backend APIs, and report exports in the production repo using AI coding agents.
+- Observable Change: Turned a raw engineering dashboard into an interface customers could actually understand and use. That shift won engineering support for adopting the Design System and enforcing stricter UX QA. Set up a daily pipeline for the Admin Guide that scans merged PRs and gathers doc changes into one rolling draft PR for human sign-off.
+
+### 02. Foundry · AI-Native Design & QA Toolchain (2025–2026)
+- Context & Scope: Designed and shipped two internal design tools plus a reusable skill layer from scratch, using coding agents without a formal engineering background. The suite ties Design Systems, prototyping, and UI QA together for product teams.
+- Problem & Constraint: Prototypes generated outside the component library rarely made it into production code. Fast feature development also led to gradual inconsistencies in tokens, spacing, and UI patterns. Checking every route by hand took too long.
+- Key Decision & Trade-off:
+  - Concept Kit: Packaged compiled production components into a zero-install sandbox rather than maintaining parallel mockup kits. Gave up freeform styling so teams test flows under real system rules without touching the main repo.
+  - UI Build Review: Split machine checks from human judgment. Automated URL-driven DOM inspection, screenshot capture, and spec checks, then required a human look before opening Jira tickets. Chose human review over full automation to keep false positives out of Jira.
+  - Atomic Skills: Broke recurring tasks (Auto-Login, Route Crawl, DOM Measure, Figma Sync, Jira Engine, Wiki Publish) into 6 composable modules instead of writing one-off scripts.
+- Validation & Adoption: Tested against live, multi-route enterprise web apps. Product squads now rely on these tools in regular design reviews and Jira filing workflows.
+- Observable Change: Replaced manual DevTools and screenshot audits with structured reports backed by visual proof. Teams now combine existing atomic modules to launch new internal workflows instead of duplicating glue code.
+
+### 03. Language · Cross-Product Design System & AI-Readable Docs (2024–2026)
+- Context & Scope: Worked as Design System Owner and Guideline Architect on an inherited library of 40+ components. Decentralized enterprise teams use it across products.
+- Problem & Constraint: Components looked uniform at a glance, yet unwritten usage rules and naming drift between Figma and code left gaps across products. Once engineers brought coding agents into daily work, static Figma frames stopped working as the source of truth.
+- Key Decision & Trade-off:
+  - Shared Governance: Defined component taxonomy, anatomy, and usage rules alongside product designers and frontend engineers, instead of handing down top-down mandates.
+  - Two-Way Living Docs: Partnered with frontend engineers to launch a Fumadocs site and wrote a two-way `figma-to-docs` sync skill. Edits flow both ways, so merged engineering doc PRs sync back into Figma.
+- Validation & Adoption: Decentralized product teams now use this site as a single reference for designers, frontend engineers, and AI coding agents.
+- Observable Change: Replaced static Figma annotations that go stale quickly with a versioned documentation site. Both humans and coding agents can read it, and it stays aligned with design and code.
+
+## Earlier Product & Brand Archive
+- Enterprise EHS & Carbon Identity (2023–2024): Partnered with U.S., Taiwan, and China teams to overhaul legacy industrial EHS compliance software. Turned dense tables into role-based risk cards and mobile workflows, alongside a matching brand identity for carbon management.
+- Ultra Sports: In-play mobile sports UI with light and dark modes tuned for fast odds scanning.
+- Liv / Giant: Cycling brand campaign that moved focus from technical specs to everyday riding confidence.
+- Study in Taiwan: National education portal that groups university listings, scholarships, and campus life into 4 distinct user journeys.
+- The One Travel: Editorial website for finding bespoke cultural travel experiences.
+- Mobile App Concepts: One-tap entry flow for conference calls (room-code UX) and a VO2max dashboard for running readiness.
+
+## Capabilities & Working Stack
+- Product & UX: Enterprise Information Architecture, Translating System Logic to User Language, State & Edge-Case Design, Hands-On QA, Cross-Functional Alignment.
+- Design Systems: Component Taxonomy & Anatomy, Usage Guidelines, Multi-Product Governance, Figma Variables, Live Docs (Fumadocs / MDX).
+- AI-Assisted Delivery & Tooling: AI-Directed Production PRs, HTML / CSS / JavaScript, Playwright UI Automation, Composable AI Agent Skills.
+
+## Deep-Dive Topics Ready for Live Interview
+- How to map raw backend states and inconsistent empty placeholders into understandable UI terms without rewriting backend code.
+- How to run two-way Figma-to-Docs sync so Design System rules stay current for both engineers and AI coding agents.
+- Where to draw human-in-the-loop boundaries when running automated UI inspection and prototyping tools.
+
+## Contact
+- Email: didicoh@gmail.com

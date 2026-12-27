@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EHS Platform — System Overview</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+    background: #FFFFFF;
+    color: #1F2E28;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: #FFFFFF;
+  }
+
+  /* Concise web-native 3-column editorial header */
+  .editorial {
+    flex: 0 0 auto;
+    background: #FFFFFF;
+    padding: 4.5% 7% 3.6%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5.5%;
+    border-bottom: 1px solid rgba(31, 46, 40, 0.06);
+  }
+
+  .col-num {
+    font-size: clamp(9.5px, 0.85vw, 11px);
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: #7B8E85;
+    margin-bottom: 6px;
+  }
+
+  .col-title {
+    font-size: clamp(13px, 1.3vw, 16px);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: #172B24;
+    margin-bottom: 8px;
+  }
+
+  .col-body {
+    font-size: clamp(10.5px, 0.98vw, 12px);
+    line-height: 1.62;
+    color: #53655D;
+  }
+
+  /* Photographic studio stage with monitor & floating UI */
+  .studio-stage {
+    flex: 1 1 auto;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(180deg, #DDE1B5 0%, #EFEECD 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Soft top light seam blending white band gently into studio lighting */
+  .studio-stage::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 18px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0) 100%);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .studio-stage img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 54%;
+    display: block;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+</style>
+</head>
+<body>
+  <div class="page">
+    <header class="editorial">
+      <section>
+        <div class="col-num">/ 01</div>
+        <h2 class="col-title">Problem</h2>
+        <p class="col-body">
+          Traditional EHS management relied on fragmented paper logs, slowing compliance audits and failing modern carbon and chemical mandates.
+        </p>
+      </section>
+      <section>
+        <div class="col-num">/ 02</div>
+        <h2 class="col-title">Challenge</h2>
+        <p class="col-body">
+          Enterprise workflows span multiple sites, roles, and regulatory frameworks, requiring clear guidance without sacrificing technical rigor.
+        </p>
+      </section>
+      <section>
+        <div class="col-num">/ 03</div>
+        <h2 class="col-title">Solution</h2>
+        <p class="col-body">
+          Categorized task cards by stage and user role, paired with a real-time KPI dashboard and one-click compliance report exports.
+        </p>
+      </section>
+    </header>
+
+    <div class="studio-stage">
+      <img src="ehs-monitor-real.jpg" alt="EHS Platform Desktop Overview and Floating KPI Cards" />
+    </div>
+  </div>
+</body>
+</html>

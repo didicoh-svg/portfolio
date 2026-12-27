@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Con-Call User Flow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #FFFFFF;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+    svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <svg viewBox="0 0 1280 800" role="img" aria-label="Con-Call User Flow">
+    <!-- Subtle editorial header -->
+    <text x="84" y="78" fill="#8B8DA6" font-size="11" font-weight="600" letter-spacing="1.8">USER FLOW · CON-CALL</text>
+    <line x1="84" y1="98" x2="1196" y2="98" stroke="#EFEFF6" stroke-width="1" />
+
+    <!-- ============================================================
+         01 · HOST A CALL
+         ============================================================ -->
+    <g>
+      <text x="84" y="148" fill="#50469B" font-size="11" font-weight="600" letter-spacing="1.4">01 · ORGANIZER</text>
+      <text x="84" y="176" fill="#1A1536" font-size="20" font-weight="600" letter-spacing="-0.3">Host a Call</text>
+
+      <!-- Smooth Bézier connectors -->
+      <g fill="none" stroke="#D2D3E2" stroke-width="1.35" stroke-linecap="round">
+        <!-- Host -> Recent / Directory -->
+        <path d="M 356 266 C 356 294, 232 288, 232 322" />
+        <path d="M 356 266 C 356 294, 480 288, 480 322" />
+
+        <!-- Recent & Directory -> Merge hub (356, 408) -->
+        <path d="M 232 364 C 232 394, 356 382, 356 410" />
+        <path d="M 480 364 C 480 394, 356 382, 356 410" />
+
+        <!-- Merge hub -> 1:1 Call / Group Call -->
+        <path d="M 356 410 C 356 442, 214 426, 214 468" />
+        <path d="M 356 410 C 356 442, 488 426, 488 468" />
+
+        <!-- 1:1 Call -> Call Live -->
+        <path d="M 214 510 C 214 584, 234 612, 260 662" stroke="#E85D2A" stroke-opacity="0.45" />
+
+        <!-- Group Call -> Start Now / Schedule -->
+        <path d="M 488 510 C 488 542, 404 532, 404 568" />
+        <path d="M 488 510 C 488 542, 566 532, 566 568" />
+
+        <!-- Start Now & Schedule -> Call Live -->
+        <path d="M 404 610 C 404 640, 342 634, 326 662" stroke="#E85D2A" stroke-opacity="0.45" />
+        <path d="M 566 610 C 566 664, 470 684, 412 684" stroke="#E85D2A" stroke-opacity="0.45" />
+      </g>
+
+      <!-- Anchor dots -->
+      <g fill="#B6B8CC">
+        <circle cx="356" cy="266" r="2.5" />
+        <circle cx="232" cy="322" r="2.5" />
+        <circle cx="480" cy="322" r="2.5" />
+        <circle cx="356" cy="410" r="3" fill="#50469B" />
+        <circle cx="214" cy="468" r="2.5" />
+        <circle cx="488" cy="468" r="2.5" />
+        <circle cx="404" cy="568" r="2.5" />
+        <circle cx="566" cy="568" r="2.5" />
+      </g>
+
+      <!-- Inline edge tags -->
+      <rect x="234" y="422" width="40" height="20" rx="10" fill="#FFFFFF" stroke="#E5E6F0" stroke-width="1" />
+      <text x="254" y="436" text-anchor="middle" fill="#6F728A" font-size="10.5" font-weight="500">1:1</text>
+
+      <rect x="430" y="422" width="40" height="20" rx="10" fill="#FFFFFF" stroke="#E5E6F0" stroke-width="1" />
+      <text x="450" y="436" text-anchor="middle" fill="#6F728A" font-size="10.5" font-weight="500">2+</text>
+
+      <!-- Entry Pill -->
+      <rect x="266" y="224" width="180" height="42" rx="21" fill="#4C4396" />
+      <text x="356" y="250" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="500">Host a Meeting</text>
+
+      <!-- Sources -->
+      <rect x="148" y="322" width="168" height="42" rx="10" fill="#F7F6FC" stroke="#E3E1F1" stroke-width="1" />
+      <text x="232" y="348" text-anchor="middle" fill="#23203A" font-size="13" font-weight="500">Recent Contacts</text>
+
+      <rect x="396" y="322" width="168" height="42" rx="10" fill="#F7F6FC" stroke="#E3E1F1" stroke-width="1" />
+      <text x="480" y="348" text-anchor="middle" fill="#23203A" font-size="13" font-weight="500">Directory (A–Z)</text>
+
+      <!-- Call Mode -->
+      <rect x="146" y="468" width="136" height="42" rx="10" fill="#FFFFFF" stroke="#D8D9E6" stroke-width="1.1" />
+      <text x="214" y="494" text-anchor="middle" fill="#23203A" font-size="13" font-weight="500">Direct Dial</text>
+
+      <rect x="416" y="468" width="144" height="42" rx="10" fill="#FFFFFF" stroke="#D8D9E6" stroke-width="1.1" />
+      <text x="488" y="494" text-anchor="middle" fill="#23203A" font-size="13" font-weight="500">Group Call</text>
+
+      <!-- Timing -->
+      <rect x="336" y="568" width="136" height="42" rx="10" fill="#F7F6FC" stroke="#E3E1F1" stroke-width="1" />
+      <text x="404" y="594" text-anchor="middle" fill="#23203A" font-size="13" font-weight="500">Start Now</text>
+
+      <rect x="498" y="568" width="136" height="42" rx="10" fill="#F7F6FC" stroke="#E3E1F1" stroke-width="1" />
+      <text x="566" y="594" text-anchor="middle" fill="#23203A" font-size="13" font-weight="500">Schedule</text>
+
+      <!-- Terminal: Call Live -->
+      <rect x="184" y="658" width="232" height="52" rx="26" fill="none" stroke="#E85D2A" stroke-opacity="0.18" stroke-width="1.5" />
+      <rect x="190" y="664" width="220" height="40" rx="20" fill="#E85D2A" />
+      <circle cx="262" cy="684" r="3.5" fill="#FFFFFF" />
+      <text x="310" y="689" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="600">Call Live</text>
+    </g>
+
+    <!-- Subtle Vertical Divider -->
+    <line x1="684" y1="138" x2="684" y2="710" stroke="#EFEFF6" stroke-width="1" />
+
+    <!-- ============================================================
+         02 · JOIN A CALL
+         ============================================================ -->
+    <g>
+      <text x="740" y="148" fill="#50469B" font-size="11" font-weight="600" letter-spacing="1.4">02 · PARTICIPANT</text>
+      <text x="740" y="176" fill="#1A1536" font-size="20" font-weight="600" letter-spacing="-0.3">Join a Call</text>
+
+      <!-- Smooth Bézier connectors -->
+      <g fill="none" stroke="#D2D3E2" stroke-width="1.35" stroke-linecap="round">
+        <path d="M 812 266 L 812 356" />
+        <path d="M 968 266 L 968 356" />
+        <path d="M 1124 266 L 1124 356" />
+
+        <!-- Converge smoothly into Joined Call -->
+        <path d="M 812 398 C 812 468, 922 466, 944 522" stroke="#E85D2A" stroke-opacity="0.45" />
+        <path d="M 968 398 L 968 522" stroke="#E85D2A" stroke-opacity="0.45" />
+        <path d="M 1124 398 C 1124 468, 1014 466, 992 522" stroke="#E85D2A" stroke-opacity="0.45" />
+      </g>
+
+      <!-- Anchor dots -->
+      <g fill="#B6B8CC">
+        <circle cx="812" cy="266" r="2.5" />
+        <circle cx="968" cy="266" r="2.5" />
+        <circle cx="1124" cy="266" r="2.5" />
+        <circle cx="812" cy="356" r="2.5" />
+        <circle cx="968" cy="356" r="2.5" />
+        <circle cx="1124" cy="356" r="2.5" />
+      </g>
+
+      <!-- Entry Pills -->
+      <rect x="742" y="224" width="140" height="42" rx="21" fill="#4C4396" />
+      <text x="812" y="250" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="500">Incoming Call</text>
+
+      <rect x="898" y="224" width="140" height="42" rx="21" fill="#4C4396" />
+      <text x="968" y="250" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="500">Find Meeting</text>
+
+      <rect x="1054" y="224" width="140" height="42" rx="21" fill="#4C4396" />
+      <text x="1124" y="250" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="500">Join Now</text>
+
+      <!-- Intermediate Steps -->
+      <rect x="742" y="356" width="140" height="42" rx="10" fill="#F7F6FC" stroke="#E3E1F1" stroke-width="1" />
+      <text x="812" y="382" text-anchor="middle" fill="#23203A" font-size="13" font-weight="500">Answer</text>
+
+      <rect x="898" y="356" width="140" height="42" rx="10" fill="#F7F6FC" stroke="#E3E1F1" stroke-width="1" />
+      <text x="968" y="382" text-anchor="middle" fill="#23203A" font-size="13" font-weight="500">Room Code</text>
+
+      <rect x="1054" y="356" width="140" height="42" rx="10" fill="#F7F6FC" stroke="#E3E1F1" stroke-width="1" />
+      <text x="1124" y="382" text-anchor="middle" fill="#23203A" font-size="13" font-weight="500">One-Tap Join</text>
+
+      <!-- Terminal: Joined Call -->
+      <rect x="862" y="518" width="212" height="52" rx="26" fill="none" stroke="#E85D2A" stroke-opacity="0.18" stroke-width="1.5" />
+      <rect x="868" y="524" width="200" height="40" rx="20" fill="#E85D2A" />
+      <circle cx="924" cy="544" r="3.5" fill="#FFFFFF" />
+      <text x="976" y="549" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="600">Joined Call</text>
+    </g>
+  </svg>
+</body>
+</html>

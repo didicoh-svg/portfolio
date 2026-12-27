@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coh Tsai · Product Design, Systems &amp; Craft</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <meta name="description" content="Coh Tsai, Senior Product Designer rooted in visual craft, continuously evolving across UI/UX, design systems, and AI-native product building." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Coh Tsai · Product Design, Systems &amp; Craft" />
+  <meta property="og:description" content="Senior Product Designer rooted in visual craft, evolving across UI/UX, design systems, and AI-native product building." />
+  <meta name="twitter:card" content="summary" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;450;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=Noto+Sans+TC:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="scroll-progress" id="scrollProgress"></div>
+
+  <header class="topbar">
+    <a href="#top" class="brand-mark">
+      <span class="brand-dot"></span>
+      <span>Coh Tsai</span>
+    </a>
+    <div class="top-right">
+      <button class="lang-toggle" id="langToggle" type="button" data-lang="en" aria-label="Switch to Traditional Chinese">
+        <span class="lang-slot" aria-hidden="true">
+          <span class="lang-track">
+            <span class="lang-item">Hi</span>
+            <span class="lang-item">嗨</span>
+          </span>
+        </span>
+        <span class="lang-tip" id="langTip">Switch to 繁中</span>
+      </button>
+      <span class="pill-control">
+        <span class="status-dot"></span>
+        <span>Taipei · Open to Roles</span>
+      </span>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="top">
+      <canvas id="heroCanvas" aria-hidden="true"></canvas>
+
+      <div class="hero-content">
+        <div>
+          <h1>
+            <span class="line-wrap"><span class="line-inner">The intersection of <em>visual craft</em>,</span></span>
+            <span class="line-wrap"><span class="line-inner">systems, and code.</span></span>
+          </h1>
+        </div>
+        <div class="hero-right">
+          <p class="hero-lead" id="heroLead">
+            Visual craft is where it began. From brand and visual direction to UI/UX, design systems, and code, intuition guides each idea deeper until it becomes a real, working product. As mediums shift, one question remains: how form, logic, and experience coexist.
+          </p>
+          <div class="hero-cta-row">
+            <a href="#work" class="btn-primary">Explore Work ↓</a>
+            <span class="hero-cta-divider" aria-hidden="true"></span>
+            <div class="hero-text-links">
+              <button type="button" class="contact-link" id="copyEmailBtn">Email ↗<span class="copy-tooltip" id="copyEmailTip" aria-live="polite">didicoh@gmail.com</span></button>
+              <a class="contact-link" href="llms.txt" target="_blank" rel="noopener">CV (.txt) ↗<span class="copy-tooltip" id="cvTxtTip">Plain-text CV · easy for AI to read</span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="case-band" id="work">
+      <div class="band-header">
+        <div class="band-title-group">
+          <h2 class="band-heading">Practice</h2>
+        </div>
+      </div>
+      <div class="case-list" id="caseList"></div>
+    </section>
+
+    <section class="craft-band" id="craft">
+      <div class="band-header">
+        <div class="band-title-group">
+          <h2 class="band-heading">Visual Archive</h2>
+        </div>
+      </div>
+      <div class="mono-list" id="monoList"></div>
+    </section>
+  </main>
+
+  <div class="mono-float" id="monoFloat" aria-hidden="true">
+    <img alt="" />
+  </div>
+
+  <nav class="dock-wrap" aria-label="Primary navigation">
+    <div class="dock" id="springDock">
+      <a class="dock-item active" href="#top" data-nav="top">Index</a>
+      <a class="dock-item" href="#work" data-nav="work">Practice</a>
+      <a class="dock-item" href="#craft" data-nav="craft">Archive</a>
+      <span class="dock-sep"></span>
+      <a class="dock-item" href="mailto:didicoh@gmail.com">Contact</a>
+    </div>
+  </nav>
+
+  <script src="content.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

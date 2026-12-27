@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Design System · Cross-Product Alignment</title>
+<style>
+  :root {
+    --bg:         #F4F6F5;
+    --surface:    #FFFFFF;
+    --ink:        #172B24;
+    --brand:      #27634F;
+    --muted:      #698077;
+    --line:       rgba(39, 99, 79, 0.14);
+    --line-hi:    rgba(39, 99, 79, 0.55);
+    --font-ui:    'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-mono:  'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --ease:       cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  .stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    padding: 44px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg);
+    background-image: radial-gradient(rgba(39, 99, 79, 0.13) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+
+  .canvas {
+    position: relative;
+    width: 100%;
+    max-width: 780px;
+    display: grid;
+    grid-template-columns: 230px 260px 290px;
+    justify-content: center;
+    align-items: center;
+  }
+
+  /* Left: 3 Converging Sources */
+  .inputs {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .in-node {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: border-color 280ms var(--ease), transform 280ms var(--ease), box-shadow 280ms var(--ease);
+    cursor: default;
+  }
+
+  .in-node.is-lit,
+  .in-node:hover {
+    border-color: var(--brand);
+    transform: translateX(3px);
+    box-shadow: 0 12px 28px -18px rgba(23, 43, 36, 0.28);
+  }
+
+  .in-node strong {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+
+  .in-node span {
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  /* Center SVG Convergence Curves */
+  .wires {
+    width: 260px;
+    height: 280px;
+    overflow: visible;
+  }
+
+  .wire-base {
+    fill: none;
+    stroke: rgba(39, 99, 79, 0.18);
+    stroke-width: 1.5;
+  }
+
+  .wire-hi {
+    fill: none;
+    stroke: var(--brand);
+    stroke-width: 1.8;
+    stroke-dasharray: 6 240;
+    stroke-linecap: round;
+    animation: flow 3.6s linear infinite;
+  }
+
+  .wire-hi.d2 { animation-delay: 1.2s; }
+  .wire-hi.d3 { animation-delay: 2.4s; }
+
+  @keyframes flow {
+    from { stroke-dashoffset: 246; }
+    to   { stroke-dashoffset: 0; }
+  }
+
+  .token-chip rect {
+    fill: #FFFFFF;
+    stroke: rgba(39, 99, 79, 0.34);
+    stroke-width: 1;
+    filter: drop-shadow(0 4px 8px rgba(23, 43, 36, 0.08));
+  }
+
+  .token-chip text {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 500;
+    fill: var(--ink);
+  }
+
+  .token-chip .sym {
+    fill: var(--brand);
+    font-weight: 700;
+  }
+
+  .pillar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--ink);
+    padding: 4px 8px;
+    margin: 0 -8px;
+    border-radius: 6px;
+    transition: background 280ms var(--ease), color 280ms var(--ease);
+  }
+
+  .pillar.is-lit {
+    background: rgba(39, 99, 79, 0.08);
+    color: var(--brand);
+    font-weight: 600;
+  }
+
+  .pillar span:last-child {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  .pillar.is-lit span:last-child {
+    color: var(--brand);
+  }
+
+  /* Right: Single Unified Anchor (Light Mode) */
+  .core {
+    position: relative;
+    z-index: 2;
+    background: #FFFFFF;
+    color: var(--ink);
+    border: 1.5px solid var(--brand);
+    border-radius: 16px;
+    padding: 28px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    box-shadow: 0 22px 46px -28px rgba(39, 99, 79, 0.28);
+  }
+
+  .core-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--brand);
+  }
+
+  .core-kicker i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--brand);
+  }
+
+  .core h2 {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.22;
+    color: var(--ink);
+  }
+
+  .pillars {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="canvas">
+    <div class="inputs" id="inputs">
+      <div class="in-node is-lit">
+        <strong>Product Designers</strong>
+        <span>Shared visual language</span>
+      </div>
+      <div class="in-node">
+        <strong>Frontend Engineers</strong>
+        <span>Aligned component rules</span>
+      </div>
+      <div class="in-node">
+        <strong>All Product Squads</strong>
+        <span>Consistent UX behavior</span>
+      </div>
+    </div>
+
+    <svg class="wires" viewBox="0 0 260 280" aria-hidden="true">
+      <defs>
+        <path id="curve1" d="M 0 42 C 115 42, 130 140, 260 140" />
+        <path id="curve2" d="M 0 140 L 260 140" />
+        <path id="curve3" d="M 0 238 C 115 238, 130 140, 260 140" />
+      </defs>
+
+      <!-- Top curve -->
+      <use href="#curve1" class="wire-base" />
+      <use href="#curve1" class="wire-hi" />
+      <!-- Middle curve -->
+      <use href="#curve2" class="wire-base" />
+      <use href="#curve2" class="wire-hi d2" />
+      <!-- Bottom curve -->
+      <use href="#curve3" class="wire-base" />
+      <use href="#curve3" class="wire-hi d3" />
+
+      <!-- Flowing micro-tokens riding each curve -->
+      <g class="token-chip" opacity="0">
+        <rect x="-30" y="-11" width="60" height="22" rx="11" />
+        <text x="0" y="3.5" text-anchor="middle"><tspan class="sym">❖</tspan> Spec</text>
+        <animateMotion dur="3.6s" begin="0s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines="0.4 0 0.2 1">
+          <mpath href="#curve1" />
+        </animateMotion>
+        <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.08;0.22;0.66;0.82;1" dur="3.6s" begin="0s" repeatCount="indefinite" />
+      </g>
+
+      <g class="token-chip" opacity="0">
+        <rect x="-34" y="-11" width="68" height="22" rx="11" />
+        <text x="0" y="3.5" text-anchor="middle"><tspan class="sym">&lt;/&gt;</tspan> Props</text>
+        <animateMotion dur="3.6s" begin="1.2s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines="0.4 0 0.2 1">
+          <mpath href="#curve2" />
+        </animateMotion>
+        <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.08;0.22;0.66;0.82;1" dur="3.6s" begin="1.2s" repeatCount="indefinite" />
+      </g>
+
+      <g class="token-chip" opacity="0">
+        <rect x="-37" y="-11" width="74" height="22" rx="11" />
+        <text x="0" y="3.5" text-anchor="middle"><tspan class="sym">⊞</tspan> Pattern</text>
+        <animateMotion dur="3.6s" begin="2.4s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines="0.4 0 0.2 1">
+          <mpath href="#curve3" />
+        </animateMotion>
+        <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.08;0.22;0.66;0.82;1" dur="3.6s" begin="2.4s" repeatCount="indefinite" />
+      </g>
+    </svg>
+
+    <div class="core">
+      <span class="core-kicker"><i></i>Shared Standard</span>
+      <h2>One Shared<br/>Rulebook</h2>
+      <div class="pillars">
+        <div class="pillar is-lit"><span>Unified Naming</span><span>01</span></div>
+        <div class="pillar"><span>Shared Anatomy</span><span>02</span></div>
+        <div class="pillar"><span>Cross-Product Rules</span><span>03</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const nodes = Array.from(document.querySelectorAll('.in-node'));
+  const pillars = Array.from(document.querySelectorAll('.pillar'));
+  const params = new URLSearchParams(location.search);
+  let paused = params.get('paused') === '1';
+  let idx = 0;
+
+  setInterval(() => {
+    if (paused) return;
+    idx = (idx + 1) % nodes.length;
+    nodes.forEach((n, i) => n.classList.toggle('is-lit', i === idx));
+    pillars.forEach((p, i) => p.classList.toggle('is-lit', i === idx));
+  }, 1200);
+})();
+</script>
+</body>
+</html>

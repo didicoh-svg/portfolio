@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>UI Build Review · Live Inspection Reel</title>
+<style>
+  :root {
+    --bg-canvas: #f3f6f4;
+    --bg-surface: #ffffff;
+    --bg-subtle: #f8faf9;
+    --border: #dce4df;
+    --border-strong: #c6d2cb;
+
+    --ink: #172b24;
+    --text-primary: #1e2d27;
+    --text-secondary: #53655e;
+    --text-muted: #7f9189;
+
+    --brand: #27634f;
+    --brand-soft: #eef5f1;
+    --red: #b83b33;
+    --red-soft: rgba(184, 59, 51, 0.09);
+    --amber: #ea9200;
+    --amber-soft: rgba(234, 146, 0, 0.12);
+    --green: #27634f;
+    --green-soft: #e6f2ec;
+
+    --font-sans: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', Arial, sans-serif;
+    --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  .workbench {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-canvas);
+  }
+
+  /* Browser URL Bar */
+  .url-bar {
+    height: 42px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .dots {
+    display: flex;
+    gap: 5px;
+  }
+  .dots i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #d6dfd9;
+    display: block;
+  }
+
+  .url-pill {
+    flex: 1;
+    height: 26px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+
+  .url-status {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--brand-soft);
+    color: var(--brand);
+    transition: all 320ms var(--ease);
+  }
+
+  /* Split Stage: Left Live Page Inspection · Right Human Triage */
+  .split {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1.38fr) minmax(0, 0.92fr);
+    gap: 14px;
+    padding: 16px 18px 28px;
+  }
+
+  /* Left: Audited Target Webpage with DOM Redlines */
+  .target-page {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px 18px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .scan-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -3px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--brand), transparent);
+    box-shadow: 0 0 14px rgba(31, 77, 63, 0.45);
+    opacity: 0;
+    z-index: 8;
+    pointer-events: none;
+  }
+
+  .workbench.is-scanning .scan-line {
+    animation: sweep 1.25s ease-in-out forwards;
+  }
+
+  @keyframes sweep {
+    0%   { top: 0%; opacity: 0; }
+    10%  { opacity: 1; }
+    90%  { opacity: 1; }
+    100% { top: 100%; opacity: 0; }
+  }
+
+  .page-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .page-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .page-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: relative;
+  }
+
+  .mock-search {
+    height: 26px;
+    width: 140px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-subtle);
+    padding: 0 8px;
+    font-size: 11px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+  }
+
+  .mock-cta {
+    height: 26px;
+    padding: 0 10px;
+    background: #3b82f6;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    position: relative;
+  }
+
+  /* Redline overlays that pop in after DOM scan */
+  .redline-gap {
+    position: absolute;
+    left: 140px;
+    top: -6px;
+    bottom: -6px;
+    width: 10px;
+    background: rgba(220, 38, 38, 0.16);
+    border-left: 1px dashed var(--red);
+    border-right: 1px dashed var(--red);
+    opacity: 0;
+    transition: opacity 320ms var(--ease);
+  }
+
+  .redline-gap::after {
+    content: "10px ≠ 12px";
+    position: absolute;
+    top: -17px;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 600;
+    padding: 1px 5px;
+    background: var(--red);
+    color: #fff;
+    border-radius: 3px;
+  }
+
+  .redline-hex {
+    position: absolute;
+    inset: -3px;
+    border: 1.5px solid var(--red);
+    opacity: 0;
+    transition: opacity 320ms var(--ease);
+    pointer-events: none;
+  }
+
+  .redline-hex::after {
+    content: "raw #3b82f6";
+    position: absolute;
+    bottom: -18px;
+    right: 0;
+    white-space: nowrap;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 600;
+    padding: 1px 5px;
+    background: var(--red);
+    color: #fff;
+    border-radius: 3px;
+  }
+
+  .workbench.show-redlines .redline-gap,
+  .workbench.show-redlines .redline-hex {
+    opacity: 1;
+  }
+
+  .mock-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .mock-kpi {
+    border: 1px solid var(--border);
+    background: var(--bg-subtle);
+    padding: 8px 10px;
+  }
+
+  .mock-kpi span {
+    display: block;
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  .mock-kpi strong {
+    font-size: 16px;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mock-table {
+    flex: 1;
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .mt-row {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 0.7fr;
+    padding: 8px 10px;
+    font-size: 11px;
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+  }
+
+  .mt-row.head {
+    background: var(--bg-subtle);
+    color: var(--text-muted);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .mt-row:last-child { border-bottom: none; }
+
+  .mt-row.dense-flag {
+    position: relative;
+    transition: background 320ms var(--ease);
+  }
+
+  .workbench.show-redlines .mt-row.dense-flag {
+    background: rgba(217, 119, 6, 0.07);
+  }
+
+  .amber-pill {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    padding: 1px 5px;
+    background: var(--amber-soft);
+    color: var(--amber);
+    border-radius: 3px;
+    opacity: 0;
+    transition: opacity 320ms var(--ease);
+  }
+
+  .workbench.show-redlines .amber-pill {
+    opacity: 1;
+  }
+
+  /* Right: Human Verification Queue (Machine Flags -> Human Decides) */
+  .triage-col {
+    background: var(--ink);
+    color: #f3f7f5;
+    border-radius: 8px;
+    padding: 14px 14px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow: hidden;
+  }
+
+  .triage-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .triage-kicker {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: rgba(243, 247, 245, 0.65);
+  }
+
+  .triage-count {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: #86efac;
+  }
+
+  .finding-card {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 6px;
+    padding: 10px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    opacity: 0.35;
+    transform: translateY(4px);
+    transition: all 380ms var(--ease);
+  }
+
+  .workbench.show-redlines .finding-card {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .finding-card.is-accepted {
+    border-color: rgba(134, 239, 172, 0.55);
+    background: rgba(21, 128, 61, 0.22);
+  }
+
+  .finding-card.is-dismissed {
+    opacity: 0.48;
+    border-style: dashed;
+  }
+
+  .f-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .f-badge {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 3px;
+    background: rgba(248, 113, 113, 0.2);
+    color: #fca5a5;
+  }
+
+  .f-badge.soft {
+    background: rgba(251, 191, 36, 0.2);
+    color: #fcd34d;
+  }
+
+  .f-src {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: rgba(243, 247, 245, 0.55);
+  }
+
+  .f-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: #ffffff;
+  }
+
+  .f-meta {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: rgba(243, 247, 245, 0.72);
+  }
+
+  .f-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 2px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .f-state {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: rgba(243, 247, 245, 0.6);
+  }
+
+  .f-btns {
+    display: flex;
+    gap: 5px;
+  }
+
+  .f-btn {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: transparent;
+    color: rgba(243, 247, 245, 0.85);
+    transition: all 260ms var(--ease);
+  }
+
+  .f-btn.accept.active {
+    background: #22c55e;
+    border-color: #22c55e;
+    color: #052e16;
+  }
+
+  .f-btn.dismiss.active {
+    background: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+  }
+
+  .triage-foot {
+    margin-top: auto;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: rgba(243, 247, 245, 0.65);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 6px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  /* Bottom Step Pills */
+  .phase-dots {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 6px;
+  }
+
+  .phase-dot {
+    width: 18px;
+    height: 3px;
+    background: rgba(23, 43, 36, 0.18);
+    border: none;
+    cursor: pointer;
+    transition: all 300ms var(--ease);
+  }
+
+  .phase-dot.active {
+    width: 30px;
+    background: var(--brand);
+  }
+</style>
+</head>
+<body>
+<div class="workbench" id="wb">
+  <header class="url-bar">
+    <div class="dots"><i></i><i></i><i></i></div>
+    <div class="url-pill">
+      <span>https://staging.app/fleet/boms</span>
+      <span id="routeCount">14 routes</span>
+    </div>
+    <span class="url-status" id="statusBadge">Scanning DOM...</span>
+  </header>
+
+  <div class="split">
+    <!-- Left: Audited Staging Page -->
+    <section class="target-page">
+      <div class="scan-line"></div>
+      <div class="page-top">
+        <span class="page-title">Software Packages</span>
+        <div class="page-toolbar">
+          <div class="mock-search">Filter packages...</div>
+          <div class="redline-gap"></div>
+          <div class="mock-cta">
+            Export SBOM
+            <div class="redline-hex"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mock-cards">
+        <div class="mock-kpi"><span>Tracked</span><strong>342</strong></div>
+        <div class="mock-kpi"><span>Drifts</span><strong id="kpiDrifts">0</strong></div>
+        <div class="mock-kpi"><span>Tokens</span><strong>96%</strong></div>
+      </div>
+
+      <div class="mock-table">
+        <div class="mt-row head"><span>Package</span><span>Version</span><span>Check</span></div>
+        <div class="mt-row"><span>openssl-core</span><span>3.1.4</span><span>Pass</span></div>
+        <div class="mt-row dense-flag">
+          <span>ros2-nav-stack</span>
+          <span>2.4.0</span>
+          <span class="amber-pill">dense row</span>
+        </div>
+        <div class="mt-row"><span>onnx-runtime</span><span>1.18.2</span><span>Pass</span></div>
+      </div>
+    </section>
+
+    <!-- Right: Human-in-the-Loop Triage -->
+    <aside class="triage-col">
+      <div class="triage-head">
+        <span class="triage-kicker">Machine Flags → Human Call</span>
+        <span class="triage-count" id="triageCount">waiting</span>
+      </div>
+
+      <div class="finding-card" id="card1">
+        <div class="f-top">
+          <span class="f-badge">CODE DRIFT</span>
+          <span class="f-src">DOM · toolbar</span>
+        </div>
+        <div class="f-title">Hardcoded 10px gap &amp; #3b82f6</div>
+        <div class="f-meta">Expected var(--space-12) &amp; var(--brand)</div>
+        <div class="f-actions">
+          <span class="f-state" id="c1State">Needs human call</span>
+          <div class="f-btns">
+            <span class="f-btn dismiss" id="c1Dismiss">Dismiss</span>
+            <span class="f-btn accept" id="c1Accept">Accept</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="finding-card" id="card2">
+        <div class="f-top">
+          <span class="f-badge soft">VISUAL EDGE</span>
+          <span class="f-src">DOM · table-row</span>
+        </div>
+        <div class="f-title">Compact row height (36px)</div>
+        <div class="f-meta">Intentional high-density table view</div>
+        <div class="f-actions">
+          <span class="f-state" id="c2State">Needs human call</span>
+          <div class="f-btns">
+            <span class="f-btn dismiss" id="c2Dismiss">Dismiss</span>
+            <span class="f-btn accept" id="c2Accept">Accept</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="triage-foot">
+        <span id="footLeft">Auto-evidence attached</span>
+        <span id="footRight">0 Jira noise</span>
+      </div>
+    </aside>
+  </div>
+
+  <div class="phase-dots">
+    <button class="phase-dot active" data-p="0" aria-label="Scan"></button>
+    <button class="phase-dot" data-p="1" aria-label="Flag"></button>
+    <button class="phase-dot" data-p="2" aria-label="Human triage"></button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const params = new URLSearchParams(location.search);
+  const wb = document.getElementById('wb');
+  const statusBadge = document.getElementById('statusBadge');
+  const kpiDrifts = document.getElementById('kpiDrifts');
+  const triageCount = document.getElementById('triageCount');
+  const card1 = document.getElementById('card1');
+  const card2 = document.getElementById('card2');
+  const c1State = document.getElementById('c1State');
+  const c2State = document.getElementById('c2State');
+  const c1Accept = document.getElementById('c1Accept');
+  const c2Dismiss = document.getElementById('c2Dismiss');
+  const footRight = document.getElementById('footRight');
+  const dots = document.querySelectorAll('.phase-dot');
+
+  let phase = Number(params.get('phase') || 0);
+  let paused = params.get('paused') === '1';
+  let timers = [];
+
+  function clearTimers() {
+    timers.forEach(clearTimeout);
+    timers = [];
+  }
+
+  function later(fn, ms) {
+    timers.push(setTimeout(fn, ms));
+  }
+
+  function setPhase(p) {
+    phase = p;
+    clearTimers();
+    dots.forEach(d => d.classList.toggle('active', Number(d.dataset.p) === p));
+
+    // Reset state
+    wb.classList.remove('is-scanning', 'show-redlines');
+    card1.classList.remove('is-accepted');
+    card2.classList.remove('is-dismissed');
+    c1Accept.classList.remove('active');
+    c2Dismiss.classList.remove('active');
+
+    if (p === 0) {
+      statusBadge.textContent = 'Scanning DOM...';
+      kpiDrifts.textContent = '0';
+      triageCount.textContent = 'measuring';
+      c1State.textContent = 'Pending scan';
+      c2State.textContent = 'Pending scan';
+      footRight.textContent = 'DOM + tokens';
+      void wb.offsetWidth;
+      wb.classList.add('is-scanning');
+      if (!paused) later(() => setPhase(1), 1600);
+    } else if (p === 1) {
+      wb.classList.add('show-redlines');
+      statusBadge.textContent = '2 findings flagged';
+      kpiDrifts.textContent = '2';
+      triageCount.textContent = '2 to review';
+      c1State.textContent = 'Awaiting designer';
+      c2State.textContent = 'Awaiting designer';
+      footRight.textContent = 'Human review next';
+      if (!paused) later(() => setPhase(2), 2100);
+    } else if (p === 2) {
+      wb.classList.add('show-redlines');
+      statusBadge.textContent = 'Human verified';
+      kpiDrifts.textContent = '2';
+      triageCount.textContent = '1 Jira · 1 dismissed';
+      card1.classList.add('is-accepted');
+      c1Accept.classList.add('active');
+      c1State.textContent = '✓ Queued to Jira';
+      later(() => {
+        card2.classList.add('is-dismissed');
+        c2Dismiss.classList.add('active');
+        c2State.textContent = 'Dismissed · intentional';
+        footRight.textContent = 'Only confirmed → Jira';
+      }, 650);
+      if (!paused) later(() => setPhase(0), 3400);
+    }
+  }
+
+  dots.forEach(d => d.addEventListener('click', () => setPhase(Number(d.dataset.p))));
+  wb.addEventListener('mouseenter', () => { paused = true; clearTimers(); });
+  wb.addEventListener('mouseleave', () => {
+    if (params.get('paused') === '1') return;
+    paused = false;
+    later(() => setPhase((phase + 1) % 3), 1800);
+  });
+
+  setPhase(phase);
+})();
+</script>
+</body>
+</html>
