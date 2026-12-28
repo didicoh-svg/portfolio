@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Bridge · UX Craft to Full-Stack Code</title>
+<title>Bridge · My Columns UX to Full-Stack Code</title>
 <style>
   :root {
     --bg:        #F3F5F4;
@@ -23,6 +23,10 @@
     --sky:       #8AB8E6;
     --amber:     #F2B84B;
     --violet:    #C7A4EB;
+    --red:       #C0392B;
+    --red-soft:  rgba(192, 57, 43, 0.10);
+    --orange:    #B96B16;
+    --orange-soft: rgba(185, 107, 22, 0.11);
     --font-ui:   -apple-system, BlinkMacSystemFont, 'Inter', 'SF Pro Display', 'Segoe UI', sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, 'JetBrains Mono', Menlo, monospace;
     --ease:      cubic-bezier(0.22, 1, 0.36, 1);
@@ -133,7 +137,7 @@
   }
 
   .editor-pane {
-    padding: 16px 14px 14px 10px;
+    padding: 14px 14px 14px 10px;
     display: flex;
     align-items: center;
     overflow: hidden;
@@ -148,8 +152,8 @@
     width: 100%;
     border-collapse: collapse;
     font-family: var(--font-mono);
-    font-size: 9px;
-    line-height: 1.62;
+    font-size: 8.7px;
+    line-height: 1.58;
   }
   .code-table td {
     padding: 0;
@@ -157,24 +161,24 @@
     white-space: pre;
   }
   .ln {
-    width: 24px;
-    padding-right: 10px !important;
+    width: 22px;
+    padding-right: 9px !important;
     text-align: right;
     color: rgba(164, 191, 180, 0.30);
-    font-size: 8.6px;
+    font-size: 8.3px;
   }
   .src { color: #DCE8E3; }
-  .hl-line { background: rgba(125, 211, 176, 0.075); }
-  .hl-line .ln { color: var(--mint); opacity: 0.78; }
+  .hl-line { background: rgba(125, 211, 176, 0.08); }
+  .hl-line .ln { color: var(--mint); opacity: 0.82; }
 
   .kw  { color: var(--sky); }
   .ty  { color: var(--violet); }
   .fn  { color: var(--mint); }
   .str { color: var(--amber); }
-  .cm  { color: rgba(200, 220, 212, 0.40); font-style: italic; }
+  .cm  { color: rgba(200, 220, 212, 0.42); font-style: italic; }
 
   /* =========================================================
-     OVERLAY: 1440x882 Desktop Motus SSO UI
+     OVERLAY: 1440x882 Desktop Motus My Columns UI
      ========================================================= */
   .ui-layer {
     position: absolute;
@@ -331,20 +335,23 @@
     color: var(--brand);
   }
 
-  .sso-main {
+  /* Main Split: Vulnerabilities Table + My Columns Inspector */
+  .cols-main {
     flex: 1;
     min-width: 0;
     display: grid;
-    grid-template-columns: 1fr 486px;
+    grid-template-columns: 1fr 376px;
     gap: 20px;
     align-items: stretch;
   }
-  .sso-left {
+
+  .cols-left {
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: 16px;
     min-width: 0;
   }
+
   .page-head {
     display: flex;
     align-items: flex-end;
@@ -362,96 +369,213 @@
     font-size: 13.5px;
     color: var(--ink-3);
   }
-  .btn-primary {
-    height: 40px;
-    padding: 0 20px;
+
+  .head-tools {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .tool-pill {
+    height: 38px;
+    padding: 0 15px;
     border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink-2);
+    font-size: 13px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    box-shadow: 0 2px 10px -6px rgba(19, 34, 28, 0.08), 0 0 0 1px var(--line);
+  }
+  .tool-pill.is-brand {
     background: var(--brand);
     color: #FFFFFF;
-    font-size: 13.5px;
+    box-shadow: 0 8px 20px -10px rgba(39, 99, 79, 0.45);
+  }
+  .pill-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.18);
+    color: #FFFFFF;
+  }
+
+  /* Animated Table Card */
+  .table-card {
+    flex: 1;
+    min-height: 0;
+    background: var(--surface);
+    border-radius: 22px;
+    padding: 20px 24px 18px;
+    box-shadow: 0 2px 12px -6px rgba(19, 34, 28, 0.045);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .table-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .filter-chips {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .f-chip {
+    height: 32px;
+    padding: 0 13px;
+    border-radius: 999px;
+    background: var(--bg);
+    color: var(--ink-2);
+    font-size: 12.5px;
     font-weight: 500;
     display: inline-flex;
     align-items: center;
     gap: 6px;
   }
-
-  .sso-card {
-    background: var(--surface);
-    border-radius: 22px;
-    padding: 22px 26px;
-    box-shadow: 0 2px 12px -6px rgba(19, 34, 28, 0.045);
+  .f-chip strong { color: var(--ink); font-weight: 600; }
+  .f-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--brand);
   }
 
-  .sso-table {
-    width: 100%;
-    border-collapse: collapse;
-  }
-  .sso-table th {
-    text-align: left;
-    padding: 10px 10px 14px;
-    font-size: 12.5px;
-    font-weight: 500;
-    color: var(--ink-3);
-    border-bottom: 1px solid var(--line);
-  }
-  .sso-table td {
-    padding: 18px 10px;
-    font-size: 14px;
-    color: var(--ink-2);
-  }
-  .sso-name { font-weight: 600; color: var(--ink); }
-
-  .tag {
+  .sync-pill {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding: 4px 12px;
+    gap: 7px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--brand);
+    background: var(--brand-soft);
+    padding: 5px 12px;
     border-radius: 999px;
+    font-weight: 500;
+  }
+  .sync-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--brand);
+  }
+
+  /* Flex-based Table for silky column collapse/expand animation */
+  .grid-table {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    margin-top: 6px;
+    overflow: hidden;
+  }
+  .g-row {
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+    min-height: 66px;
+  }
+  .g-row.g-head {
+    min-height: 44px;
+    color: var(--ink-3);
     font-size: 12px;
     font-weight: 550;
   }
-  .tag-teal { background: var(--brand-soft); color: var(--brand); }
-  .tag-gray { background: #EEF1F0; color: var(--ink-2); }
+  .g-row:last-child { border-bottom: none; }
 
-  .policy-row {
-    display: flex;
-    align-items: flex-start;
-    gap: 16px;
+  .g-cell {
+    font-size: 13.5px;
+    color: var(--ink-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 0 10px;
+    transition:
+      flex-basis 540ms var(--ease),
+      max-width 540ms var(--ease),
+      opacity 420ms var(--ease),
+      padding 540ms var(--ease);
   }
-  .toggle-on {
-    width: 46px;
-    height: 26px;
+  .g-cell:first-child { padding-left: 2px; }
+
+  /* Column widths */
+  .c-cve  { flex: 0 0 144px; max-width: 144px; }
+  .c-sev  { flex: 0 0 92px; max-width: 92px; }
+  .c-pkg  { flex: 1 1 132px; min-width: 112px; }
+  .c-fix  { flex: 1 1 128px; max-width: 175px; }
+  .c-comp { flex: 1 1 112px; max-width: 160px; }
+  .c-act  {
+    flex: 0 0 56px;
+    max-width: 56px;
+    text-align: center;
+    border-left: 1px solid var(--line);
+    color: var(--ink-3);
+    padding: 0;
+  }
+
+  /* Collapsed column animation */
+  .grid-table[data-tpl="fix"] .c-comp,
+  .grid-table[data-tpl="compliance"] .c-fix {
+    flex-basis: 0 !important;
+    flex-grow: 0 !important;
+    max-width: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    opacity: 0;
+  }
+
+  /* Subtle highlight when a template activates its dedicated columns */
+  .grid-table[data-tpl="fix"] .g-head .c-fix,
+  .grid-table[data-tpl="compliance"] .g-head .c-comp {
+    color: var(--brand);
+    font-weight: 650;
+  }
+
+  .cve-id { font-family: var(--font-mono); font-size: 12.8px; font-weight: 600; color: var(--ink); }
+  .pkg-name { font-weight: 500; color: var(--ink); }
+  .pkg-ver { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-3); margin-left: 5px; }
+  .mono-val { font-family: var(--font-mono); font-size: 12px; color: var(--ink-2); }
+
+  .sev-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
     border-radius: 999px;
-    background: var(--brand);
-    padding: 3px;
-    display: flex;
-    justify-content: flex-end;
-    flex-shrink: 0;
-    margin-top: 2px;
+    font-size: 11.5px;
+    font-weight: 600;
   }
-  .toggle-knob {
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background: #FFFFFF;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
-  }
-  .policy-title { font-size: 15px; font-weight: 550; color: var(--ink); }
-  .policy-desc { margin-top: 5px; font-size: 13.5px; line-height: 1.55; color: var(--ink-3); max-width: 560px; }
+  .sev-crit { background: var(--red-soft); color: var(--red); }
+  .sev-high { background: var(--orange-soft); color: var(--orange); }
+  .sev-med  { background: #EEF1F0; color: var(--ink-2); }
 
-  /* Crisp Elevated Desktop OIDC Inspector Panel (no blur, razor-sharp in Split View) */
-  .oidc-drawer {
-    background: var(--surface);
-    border-radius: 22px;
-    box-shadow: 0 12px 36px -14px rgba(19, 34, 28, 0.10), 0 0 0 1px rgba(19, 34, 28, 0.05);
-    padding: 26px 30px;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 550;
+    background: var(--brand-soft);
+    color: var(--brand);
   }
-  .dr-foot {
+  .status-muted {
+    background: #EEF1F0;
+    color: var(--ink-2);
+  }
+
+  .table-foot {
     margin-top: auto;
-    padding-top: 16px;
+    padding-top: 14px;
     border-top: 1px solid var(--line);
     display: flex;
     align-items: center;
@@ -459,85 +583,194 @@
     font-size: 12.5px;
     color: var(--ink-3);
   }
-  .btn-ghost {
-    height: 34px;
-    padding: 0 16px;
-    border-radius: 999px;
-    background: var(--bg);
+  .foot-mono {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
     color: var(--ink-2);
-    font-size: 12.5px;
-    font-weight: 500;
-    display: inline-flex;
-    align-items: center;
   }
-  .domain-list {
+
+  /* =========================================================
+     RIGHT PANEL: My Columns & Work-Named Templates
+     ========================================================= */
+  .columns-panel {
+    background: var(--surface);
+    border-radius: 22px;
+    box-shadow: 0 12px 36px -14px rgba(19, 34, 28, 0.10), 0 0 0 1px rgba(19, 34, 28, 0.05);
+    padding: 24px 26px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    margin-top: 14px;
+    gap: 18px;
   }
-  .domain-item {
+
+  .cp-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 12px 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .cp-title { font-size: 19px; font-weight: 550; letter-spacing: -0.02em; color: var(--ink); }
+  .cp-reset {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--brand);
+  }
+
+  .cp-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 9px;
+  }
+
+  .tpl-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .tpl-card {
+    padding: 11px 14px;
     border-radius: 14px;
     background: var(--bg);
-    font-size: 13.5px;
-    color: var(--ink);
-    font-weight: 500;
-  }
-  .domain-meta {
-    font-size: 12px;
-    color: var(--ink-3);
-    font-weight: 400;
-    margin-left: 8px;
-  }
-
-  .dr-head {
+    border: 1.5px solid transparent;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding-bottom: 16px;
-    border-bottom: 1px solid var(--line);
+    transition: background 380ms var(--ease), border-color 380ms var(--ease), box-shadow 380ms var(--ease);
   }
-  .dr-title { font-size: 20px; font-weight: 550; letter-spacing: -0.02em; color: var(--ink); }
-
-  .dr-facts {
-    display: grid;
-    grid-template-columns: 146px 1fr;
-    row-gap: 13px;
+  .tpl-card.is-selected {
+    background: var(--surface);
+    border-color: var(--brand);
+    box-shadow: 0 6px 18px -10px rgba(39, 99, 79, 0.35);
+  }
+  .tpl-name {
     font-size: 13.5px;
-    align-items: center;
+    font-weight: 600;
+    color: var(--ink);
   }
-  .dr-k { color: var(--ink-3); }
-  .dr-v { color: var(--ink); font-weight: 500; }
-
-  .dr-sep { height: 1px; background: var(--line); }
-
-  .dr-subhead { font-size: 15px; font-weight: 550; color: var(--ink); }
-  .dr-note { font-size: 12.5px; line-height: 1.5; color: var(--ink-3); margin-top: 4px; }
-
-  .map-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 10px;
-  }
-  .map-table th {
-    text-align: left;
-    padding: 8px 0;
-    font-size: 12px;
-    font-weight: 500;
+  .tpl-desc {
+    margin-top: 2px;
+    font-size: 11.5px;
     color: var(--ink-3);
-    border-bottom: 1px solid var(--line);
   }
-  .map-table td {
-    padding: 12px 0;
+  .tpl-radio {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 1.5px solid var(--line-mid);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: border-color 320ms var(--ease);
+  }
+  .tpl-card.is-selected .tpl-radio {
+    border-color: var(--brand);
+  }
+  .tpl-radio::after {
+    content: "";
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--brand);
+    transform: scale(0);
+    transition: transform 320ms var(--ease);
+  }
+  .tpl-card.is-selected .tpl-radio::after {
+    transform: scale(1);
+  }
+
+  .cp-sep { height: 1px; background: var(--line); }
+
+  .col-toggles {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .ct-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     font-size: 13.5px;
     color: var(--ink);
-    border-bottom: 1px solid var(--line);
+    transition: opacity 360ms var(--ease);
   }
-  .map-table tr:last-child td { border-bottom: none; }
+  .ct-row.is-off {
+    opacity: 0.48;
+  }
+  .ct-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .ct-tag {
+    font-size: 11px;
+    color: var(--ink-3);
+    background: var(--bg);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .sw {
+    width: 36px;
+    height: 20px;
+    border-radius: 999px;
+    background: #D6DFDC;
+    padding: 2.5px;
+    display: flex;
+    align-items: center;
+    transition: background 360ms var(--ease);
+    flex-shrink: 0;
+  }
+  .sw-knob {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
+    transform: translateX(0);
+    transition: transform 360ms var(--ease);
+  }
+  .ct-row.is-on .sw {
+    background: var(--brand);
+  }
+  .ct-row.is-on .sw-knob {
+    transform: translateX(16px);
+  }
+  .ct-row.is-locked .sw {
+    background: rgba(39, 99, 79, 0.36);
+  }
+
+  .cp-foot {
+    margin-top: auto;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .gen-badge {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--ink-2);
+    background: var(--bg);
+    padding: 5px 11px;
+    border-radius: 999px;
+  }
+  .btn-save {
+    height: 36px;
+    padding: 0 18px;
+    border-radius: 999px;
+    background: var(--brand-dk);
+    color: #FFFFFF;
+    font-size: 12.5px;
+    font-weight: 550;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
 
   /* =========================================================
      PEEL DIVIDER + BOTTOM MODE SWITCH
@@ -602,81 +835,86 @@
 <body>
   <div class="stage">
     <div class="frame" id="frame" style="--split: 97%;">
-      <!-- Underlay: Frontend + Backend Code -->
+      <!-- Underlay: Frontend + Backend Code (Per-Table Column Layouts & Generation Guard) -->
       <div class="code-layer">
         <div class="code-topbar">
           <div class="code-tab">
-            <span class="tab-file"><span class="lang-badge lang-ts">TS</span>src/hooks/useSsoPolicy.ts</span>
-            <span class="tab-role">React · Optimistic Rollback</span>
+            <span class="tab-file"><span class="lang-badge lang-ts">TS</span>src/hooks/useMyColumns.ts</span>
+            <span class="tab-role">React · Per-Table Layout</span>
           </div>
           <div class="code-tab">
-            <span class="tab-file"><span class="lang-badge lang-py">PY</span>bff/routes/sso_policy.py</span>
-            <span class="tab-role">FastAPI · OIDC RBAC</span>
+            <span class="tab-file"><span class="lang-badge lang-py">PY</span>bff/routes/view_preferences.py</span>
+            <span class="tab-role">FastAPI · Generation Guard</span>
           </div>
         </div>
 
         <div class="code-grid">
           <div class="editor-pane">
             <table class="code-table">
-              <tr><td class="ln">1</td><td class="src"><span class="kw">export interface</span> <span class="ty">SsoPolicy</span> {</td></tr>
-              <tr><td class="ln">2</td><td class="src">  requireSso: <span class="ty">boolean</span>;</td></tr>
-              <tr><td class="ln">3</td><td class="src">  approvedDomains: <span class="ty">readonly string</span>[];</td></tr>
-              <tr><td class="ln">4</td><td class="src">  roleMappings: <span class="ty">Record</span>&lt;<span class="ty">string</span>, <span class="str">"admin"</span> | <span class="str">"editor"</span> | <span class="str">"viewer"</span>&gt;;</td></tr>
-              <tr><td class="ln">5</td><td class="src">}</td></tr>
-              <tr><td class="ln">6</td><td class="src"></td></tr>
-              <tr><td class="ln">7</td><td class="src"><span class="kw">export function</span> <span class="fn">useToggleRequireSso</span>(orgId: <span class="ty">string</span>) {</td></tr>
-              <tr><td class="ln">8</td><td class="src">  <span class="kw">const</span> qc = <span class="fn">useQueryClient</span>();</td></tr>
-              <tr><td class="ln">9</td><td class="src">  <span class="kw">const</span> key = [<span class="str">"sso-policy"</span>, orgId] <span class="kw">as const</span>;</td></tr>
-              <tr><td class="ln">10</td><td class="src"></td></tr>
-              <tr><td class="ln">11</td><td class="src">  <span class="kw">return</span> <span class="fn">useMutation</span>({</td></tr>
-              <tr class="hl-line"><td class="ln">12</td><td class="src">    mutationFn: (requireSso: <span class="ty">boolean</span>) =&gt;</td></tr>
-              <tr class="hl-line"><td class="ln">13</td><td class="src">      api.<span class="fn">patch</span>&lt;<span class="ty">SsoPolicy</span>&gt;(<span class="str">`/bff/v1/auth/sso/policy`</span>, { requireSso }),</td></tr>
-              <tr><td class="ln">14</td><td class="src">    <span class="kw">async</span> <span class="fn">onMutate</span>(requireSso) {</td></tr>
-              <tr><td class="ln">15</td><td class="src">      <span class="kw">await</span> qc.<span class="fn">cancelQueries</span>({ queryKey: key });</td></tr>
-              <tr><td class="ln">16</td><td class="src">      <span class="kw">const</span> prev = qc.<span class="fn">getQueryData</span>&lt;<span class="ty">SsoPolicy</span>&gt;(key);</td></tr>
-              <tr><td class="ln">17</td><td class="src">      qc.<span class="fn">setQueryData</span>(key, (p?: <span class="ty">SsoPolicy</span>) =&gt; p &amp;&amp; { ...p, requireSso });</td></tr>
-              <tr><td class="ln">18</td><td class="src">      <span class="kw">return</span> { prev };</td></tr>
-              <tr><td class="ln">19</td><td class="src">    },</td></tr>
-              <tr><td class="ln">20</td><td class="src">    <span class="fn">onError</span>(_err, _vars, ctx) {</td></tr>
-              <tr><td class="ln">21</td><td class="src">      <span class="kw">if</span> (ctx?.prev) qc.<span class="fn">setQueryData</span>(key, ctx.prev); <span class="cm">// rollback 409</span></td></tr>
-              <tr><td class="ln">22</td><td class="src">    },</td></tr>
-              <tr><td class="ln">23</td><td class="src">    <span class="fn">onSettled</span>: () =&gt; qc.<span class="fn">invalidateQueries</span>({ queryKey: key }),</td></tr>
-              <tr><td class="ln">24</td><td class="src">  });</td></tr>
-              <tr><td class="ln">25</td><td class="src">}</td></tr>
+              <tr><td class="ln">1</td><td class="src"><span class="kw">export type</span> <span class="ty">ColumnTemplate</span> = <span class="str">"all"</span> | <span class="str">"fix"</span> | <span class="str">"compliance"</span>;</td></tr>
+              <tr><td class="ln">2</td><td class="src"></td></tr>
+              <tr><td class="ln">3</td><td class="src"><span class="kw">export interface</span> <span class="ty">TableLayout</span> {</td></tr>
+              <tr><td class="ln">4</td><td class="src">  all: <span class="ty">readonly string</span>[];</td></tr>
+              <tr><td class="ln">5</td><td class="src">  off: <span class="ty">readonly string</span>[];</td></tr>
+              <tr><td class="ln">6</td><td class="src">}</td></tr>
+              <tr><td class="ln">7</td><td class="src"></td></tr>
+              <tr><td class="ln">8</td><td class="src"><span class="kw">export function</span> <span class="fn">useMyColumns</span>(tableId: <span class="ty">string</span>) {</td></tr>
+              <tr><td class="ln">9</td><td class="src">  <span class="kw">const</span> { generation, sync } = <span class="fn">useViewPreferences</span>();</td></tr>
+              <tr><td class="ln">10</td><td class="src">  <span class="kw">const</span> [draft, setDraft] = <span class="fn">useState</span>&lt;<span class="ty">TableLayout</span> | <span class="ty">null</span>&gt;(<span class="kw">null</span>);</td></tr>
+              <tr><td class="ln">11</td><td class="src">  <span class="kw">const</span> [inFlight, setInFlight] = <span class="fn">useState</span>(<span class="kw">false</span>);</td></tr>
+              <tr><td class="ln">12</td><td class="src"></td></tr>
+              <tr><td class="ln">13</td><td class="src">  <span class="kw">async function</span> <span class="fn">commit</span>(layout: <span class="ty">TableLayout</span> | <span class="ty">null</span>) {</td></tr>
+              <tr class="hl-line"><td class="ln">14</td><td class="src">    <span class="kw">if</span> (inFlight) <span class="kw">return</span>; <span class="cm">// shared lock for Save &amp; Reset</span></td></tr>
+              <tr><td class="ln">15</td><td class="src">    <span class="fn">setInFlight</span>(<span class="kw">true</span>);</td></tr>
+              <tr><td class="ln">16</td><td class="src">    <span class="kw">try</span> {</td></tr>
+              <tr class="hl-line"><td class="ln">17</td><td class="src">      <span class="kw">const</span> next = <span class="kw">await</span> api.<span class="fn">put</span>(<span class="str">"/bff/v1/me/view-preferences"</span>, {</td></tr>
+              <tr class="hl-line"><td class="ln">18</td><td class="src">        columnLayouts: { [tableId]: layout }, <span class="cm">// null resets table</span></td></tr>
+              <tr class="hl-line"><td class="ln">19</td><td class="src">        layoutGeneration: generation,</td></tr>
+              <tr><td class="ln">20</td><td class="src">      });</td></tr>
+              <tr><td class="ln">21</td><td class="src">      <span class="fn">sync</span>(next);</td></tr>
+              <tr><td class="ln">22</td><td class="src">      <span class="fn">setDraft</span>(<span class="kw">null</span>);</td></tr>
+              <tr><td class="ln">23</td><td class="src">    } <span class="kw">catch</span> (err) {</td></tr>
+              <tr class="hl-line"><td class="ln">24</td><td class="src">      <span class="kw">if</span> (err.status === 409) <span class="kw">await</span> <span class="fn">sync</span>(); <span class="cm">// template changed</span></td></tr>
+              <tr><td class="ln">25</td><td class="src">    } <span class="kw">finally</span> { <span class="fn">setInFlight</span>(<span class="kw">false</span>); }</td></tr>
+              <tr><td class="ln">26</td><td class="src">  }</td></tr>
+              <tr><td class="ln">27</td><td class="src">}</td></tr>
             </table>
           </div>
 
           <div class="editor-pane">
             <table class="code-table">
-              <tr><td class="ln">1</td><td class="src">ROLE_RANK = {<span class="str">"admin"</span>: 3, <span class="str">"editor"</span>: 2, <span class="str">"viewer"</span>: 1}</td></tr>
+              <tr><td class="ln">1</td><td class="src">VALID_TEMPLATES = {<span class="str">"all"</span>, <span class="str">"fix"</span>, <span class="str">"compliance"</span>}</td></tr>
               <tr><td class="ln">2</td><td class="src"></td></tr>
-              <tr><td class="ln">3</td><td class="src"><span class="kw">def</span> <span class="fn">resolve_oidc_role</span>(claims: <span class="ty">dict</span>, cfg: <span class="ty">OidcConfig</span>) -&gt; <span class="ty">str</span>:</td></tr>
-              <tr class="hl-line"><td class="ln">4</td><td class="src">    <span class="kw">if not</span> claims.<span class="fn">get</span>(<span class="str">"email_verified"</span>):</td></tr>
-              <tr class="hl-line"><td class="ln">5</td><td class="src">        <span class="kw">raise</span> <span class="fn">HTTPException</span>(403, <span class="str">"Unverified email refused"</span>)</td></tr>
-              <tr><td class="ln">6</td><td class="src">    matched = [</td></tr>
-              <tr><td class="ln">7</td><td class="src">        cfg.role_mappings[g] <span class="kw">for</span> g <span class="kw">in</span> claims.<span class="fn">get</span>(<span class="str">"groups"</span>, [])</td></tr>
-              <tr><td class="ln">8</td><td class="src">        <span class="kw">if</span> g <span class="kw">in</span> cfg.role_mappings</td></tr>
-              <tr><td class="ln">9</td><td class="src">    ]</td></tr>
-              <tr><td class="ln">10</td><td class="src">    <span class="cm"># Most privileged role wins on every sign-in</span></td></tr>
-              <tr class="hl-line"><td class="ln">11</td><td class="src">    <span class="kw">return</span> <span class="fn">max</span>(matched, key=ROLE_RANK.get, default=cfg.default_role)</td></tr>
-              <tr><td class="ln">12</td><td class="src"></td></tr>
-              <tr><td class="ln">13</td><td class="src"><span class="ty">@router.patch</span>(<span class="str">"/bff/v1/auth/sso/policy"</span>)</td></tr>
-              <tr><td class="ln">14</td><td class="src"><span class="kw">async def</span> <span class="fn">update_sso_policy</span>(</td></tr>
-              <tr><td class="ln">15</td><td class="src">    body: <span class="ty">SsoPolicyPatch</span>,</td></tr>
-              <tr><td class="ln">16</td><td class="src">    actor: <span class="ty">Principal</span> = <span class="fn">Depends</span>(<span class="fn">require_role</span>(<span class="str">"admin"</span>)),</td></tr>
-              <tr><td class="ln">17</td><td class="src">):</td></tr>
-              <tr><td class="ln">18</td><td class="src">    approved = <span class="kw">await</span> db.<span class="fn">list_approved_domains</span>(actor.org_id)</td></tr>
-              <tr><td class="ln">19</td><td class="src">    <span class="kw">if</span> body.require_sso <span class="kw">and not</span> approved:</td></tr>
-              <tr><td class="ln">20</td><td class="src">        <span class="kw">raise</span> <span class="fn">HTTPException</span>(409, <span class="str">"Approve a domain first"</span>)</td></tr>
-              <tr><td class="ln">21</td><td class="src">    policy = <span class="kw">await</span> db.<span class="fn">set_sso_policy</span>(actor.org_id, body.require_sso)</td></tr>
-              <tr><td class="ln">22</td><td class="src">    <span class="kw">await</span> audit.<span class="fn">record</span>(actor, <span class="str">"sso.policy.updated"</span>, approved)</td></tr>
-              <tr><td class="ln">23</td><td class="src">    <span class="kw">return</span> policy</td></tr>
+              <tr><td class="ln">3</td><td class="src"><span class="ty">@router.put</span>(<span class="str">"/bff/v1/me/view-preferences"</span>)</td></tr>
+              <tr><td class="ln">4</td><td class="src"><span class="kw">async def</span> <span class="fn">update_preferences</span>(body: <span class="ty">PrefPatch</span>, actor=<span class="fn">Depends</span>(auth)):</td></tr>
+              <tr><td class="ln">5</td><td class="src">    <span class="kw">if</span> body.column_layouts <span class="kw">and</span> body.generation <span class="kw">is None</span>:</td></tr>
+              <tr><td class="ln">6</td><td class="src">        <span class="kw">raise</span> <span class="fn">HTTPException</span>(422, <span class="str">"layout_generation required"</span>)</td></tr>
+              <tr><td class="ln">7</td><td class="src">    <span class="cm"># Row lock prevents overlapping tab writes from colliding</span></td></tr>
+              <tr class="hl-line"><td class="ln">8</td><td class="src">    cur = <span class="kw">await</span> repo.<span class="fn">get_for_update</span>(actor.tenant_id, actor.user_id)</td></tr>
+              <tr class="hl-line"><td class="ln">9</td><td class="src">    <span class="kw">if</span> body.column_layouts <span class="kw">and</span> body.generation != cur.generation:</td></tr>
+              <tr class="hl-line"><td class="ln">10</td><td class="src">        <span class="kw">raise</span> <span class="fn">HTTPException</span>(409, <span class="str">"Template changed since read"</span>)</td></tr>
+              <tr><td class="ln">11</td><td class="src">    merged = <span class="fn">merge_column_layouts</span>(cur.layouts, body.column_layouts)</td></tr>
+              <tr><td class="ln">12</td><td class="src">    <span class="kw">return await</span> repo.<span class="fn">save</span>(<span class="fn">replace</span>(cur, layouts=merged))</td></tr>
+              <tr><td class="ln">13</td><td class="src"></td></tr>
+              <tr><td class="ln">14</td><td class="src"><span class="ty">@router.post</span>(<span class="str">"/bff/v1/me/view-preferences/apply-template"</span>)</td></tr>
+              <tr><td class="ln">15</td><td class="src"><span class="kw">async def</span> <span class="fn">apply_template</span>(body: <span class="ty">TemplateBody</span>, actor=<span class="fn">Depends</span>(auth)):</td></tr>
+              <tr class="hl-line"><td class="ln">16</td><td class="src">    <span class="kw">if</span> body.template <span class="kw">not in</span> VALID_TEMPLATES:</td></tr>
+              <tr class="hl-line"><td class="ln">17</td><td class="src">        <span class="kw">raise</span> <span class="fn">HTTPException</span>(422, <span class="str">"Unknown template refused"</span>)</td></tr>
+              <tr><td class="ln">18</td><td class="src">    cur = <span class="kw">await</span> repo.<span class="fn">get_for_update</span>(actor.tenant_id, actor.user_id)</td></tr>
+              <tr><td class="ln">19</td><td class="src">    <span class="cm"># Clear per-table overrides and bump generation guard</span></td></tr>
+              <tr><td class="ln">20</td><td class="src">    next_pref = <span class="fn">replace</span>(</td></tr>
+              <tr><td class="ln">21</td><td class="src">        cur,</td></tr>
+              <tr><td class="ln">22</td><td class="src">        template=body.template,</td></tr>
+              <tr><td class="ln">23</td><td class="src">        column_layouts={},</td></tr>
+              <tr class="hl-line"><td class="ln">24</td><td class="src">        layout_generation=cur.layout_generation + 1,</td></tr>
+              <tr><td class="ln">25</td><td class="src">    )</td></tr>
+              <tr><td class="ln">26</td><td class="src">    <span class="kw">return await</span> repo.<span class="fn">save</span>(next_pref)</td></tr>
             </table>
           </div>
         </div>
       </div>
 
-      <!-- Overlay: Desktop Motus SSO UI -->
+      <!-- Overlay: Desktop Motus My Columns UI -->
       <div class="ui-layer" id="uiLayer">
         <div class="desktop-ui" id="desktopUi">
           <header class="topbar">
@@ -700,8 +938,8 @@
               <nav class="pill-nav">
                 <span class="nav-pill">Overview</span>
                 <span class="nav-pill">BOMs</span>
-                <span class="nav-pill">Vulnerabilities</span>
-                <span class="nav-pill active">Administration</span>
+                <span class="nav-pill active">Vulnerabilities</span>
+                <span class="nav-pill">Administration</span>
               </nav>
             </div>
 
@@ -719,8 +957,8 @@
               <div class="rail-group">
                 <span class="rail-ico"><svg width="17" height="17" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.35"/><path d="M8 8L11 5.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg></span>
                 <span class="rail-ico"><svg width="17" height="17" viewBox="0 0 16 16" fill="none"><rect x="2.5" y="3" width="11" height="10" rx="2" stroke="currentColor" stroke-width="1.35"/><path d="M5.5 6.5h5M5.5 9.5h3.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg></span>
-                <span class="rail-ico"><svg width="17" height="17" viewBox="0 0 16 16" fill="none"><path d="M3 11.5L6.2 8.2L8.8 10.4L13 5.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                <span class="rail-ico is-active"><svg width="17" height="17" viewBox="0 0 16 16" fill="none"><rect x="3.5" y="7" width="9" height="6" rx="1.6" stroke="currentColor" stroke-width="1.35"/><path d="M5.5 7V5.2a2.5 2.5 0 0 1 5 0V7" stroke="currentColor" stroke-width="1.35"/></svg></span>
+                <span class="rail-ico is-active"><svg width="17" height="17" viewBox="0 0 16 16" fill="none"><path d="M3 11.5L6.2 8.2L8.8 10.4L13 5.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                <span class="rail-ico"><svg width="17" height="17" viewBox="0 0 16 16" fill="none"><rect x="3.5" y="7" width="9" height="6" rx="1.6" stroke="currentColor" stroke-width="1.35"/><path d="M5.5 7V5.2a2.5 2.5 0 0 1 5 0V7" stroke="currentColor" stroke-width="1.35"/></svg></span>
               </div>
               <div class="rail-group">
                 <span class="rail-ico"><svg width="17" height="17" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="2.2" stroke="currentColor" stroke-width="1.35"/><path d="M8 2.2v1.6M8 12.2v1.6M2.2 8h1.6M12.2 8h1.6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg></span>
@@ -728,98 +966,187 @@
               </div>
             </aside>
 
-            <div class="sso-main">
-              <div class="sso-left">
+            <div class="cols-main">
+              <div class="cols-left">
                 <div class="page-head">
                   <div>
-                    <h1 class="page-h1">Single Sign-On</h1>
-                    <p class="page-sub">Configure corporate OIDC identity providers, approved domains, and RBAC group mappings</p>
+                    <h1 class="page-h1">Vulnerabilities</h1>
+                    <p class="page-sub">Per-table column layouts synced with work-named templates</p>
                   </div>
-                  <span class="btn-primary">+ Add provider</span>
-                </div>
-
-                <div class="sso-card">
-                  <table class="sso-table">
-                    <thead>
-                      <tr>
-                        <th>Provider</th>
-                        <th>Approved domains</th>
-                        <th>Status</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td class="sso-name">Corporate OIDC SSO</td>
-                        <td>northstar-bot.io, labs.northstar-bot.io</td>
-                        <td><span class="tag tag-teal">Enabled</span></td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-
-                <div class="sso-card">
-                  <div class="policy-row">
-                    <div class="toggle-on"><div class="toggle-knob"></div></div>
-                    <div>
-                      <div class="policy-title">Require single sign-on</div>
-                      <p class="policy-desc">
-                        Users at approved domains must sign in with single sign-on; password sign-in is disabled.
-                        Platform recovery accounts keep password access.
-                      </p>
-                    </div>
+                  <div class="head-tools">
+                    <span class="tool-pill" id="activeTplPill">Template · All columns</span>
+                    <span class="tool-pill is-brand">My columns <span class="pill-badge" id="colCountBadge">7 / 7</span></span>
                   </div>
                 </div>
 
-                <div class="sso-card" style="flex:1; display:flex; flex-direction:column;">
-                  <div class="policy-title">Approved domains</div>
-                  <p class="page-sub" style="margin-top:4px;">DNS-verified domains enforced by the SSO policy guard</p>
-                  <div class="domain-list">
-                    <div class="domain-item">
-                      <div>northstar-bot.io <span class="domain-meta">Primary · 142 members</span></div>
-                      <span class="tag tag-teal">Verified</span>
+                <div class="table-card">
+                  <div class="table-toolbar">
+                    <div class="filter-chips">
+                      <span class="f-chip"><span class="f-dot"></span><strong>148</strong> open findings</span>
+                      <span class="f-chip">Firmware · Navigation Stack</span>
                     </div>
-                    <div class="domain-item">
-                      <div>labs.northstar-bot.io <span class="domain-meta">R&amp;D Sandbox · 28 members</span></div>
-                      <span class="tag tag-teal">Verified</span>
+                    <span class="sync-pill"><span class="sync-dot"></span><span id="syncLabel">layout_generation = 4 · Synced</span></span>
+                  </div>
+
+                  <div class="grid-table" id="gridTable" data-tpl="all">
+                    <div class="g-row g-head">
+                      <div class="g-cell c-cve">Vulnerability</div>
+                      <div class="g-cell c-sev">Severity</div>
+                      <div class="g-cell c-pkg">Package</div>
+                      <div class="g-cell c-fix">Source file</div>
+                      <div class="g-cell c-fix">Match review</div>
+                      <div class="g-cell c-comp">License risk</div>
+                      <div class="g-cell c-comp">VEX status</div>
+                      <div class="g-cell c-act">Act</div>
                     </div>
+
+                    <div class="g-row">
+                      <div class="g-cell c-cve"><span class="cve-id">CVE-2026-4108</span></div>
+                      <div class="g-cell c-sev"><span class="sev-tag sev-crit">Critical</span></div>
+                      <div class="g-cell c-pkg"><span class="pkg-name">openssl</span><span class="pkg-ver">3.0.12</span></div>
+                      <div class="g-cell c-fix"><span class="mono-val">/lib/libcrypto.so</span></div>
+                      <div class="g-cell c-fix"><span class="status-pill">Confirmed</span></div>
+                      <div class="g-cell c-comp">Apache-2.0</div>
+                      <div class="g-cell c-comp"><span class="status-pill">Affected</span></div>
+                      <div class="g-cell c-act">⋯</div>
+                    </div>
+
+                    <div class="g-row">
+                      <div class="g-cell c-cve"><span class="cve-id">CVE-2026-3892</span></div>
+                      <div class="g-cell c-sev"><span class="sev-tag sev-crit">Critical</span></div>
+                      <div class="g-cell c-pkg"><span class="pkg-name">busybox</span><span class="pkg-ver">1.36.1</span></div>
+                      <div class="g-cell c-fix"><span class="mono-val">/bin/busybox</span></div>
+                      <div class="g-cell c-fix"><span class="status-pill">Confirmed</span></div>
+                      <div class="g-cell c-comp">GPL-2.0</div>
+                      <div class="g-cell c-comp"><span class="status-pill">Under triage</span></div>
+                      <div class="g-cell c-act">⋯</div>
+                    </div>
+
+                    <div class="g-row">
+                      <div class="g-cell c-cve"><span class="cve-id">CVE-2026-3410</span></div>
+                      <div class="g-cell c-sev"><span class="sev-tag sev-high">High</span></div>
+                      <div class="g-cell c-pkg"><span class="pkg-name">libcurl</span><span class="pkg-ver">8.5.0</span></div>
+                      <div class="g-cell c-fix"><span class="mono-val">/usr/lib/libcurl.so</span></div>
+                      <div class="g-cell c-fix"><span class="status-pill status-muted">Needs check</span></div>
+                      <div class="g-cell c-comp">MIT</div>
+                      <div class="g-cell c-comp"><span class="status-pill status-muted">Not affected</span></div>
+                      <div class="g-cell c-act">⋯</div>
+                    </div>
+
+                    <div class="g-row">
+                      <div class="g-cell c-cve"><span class="cve-id">CVE-2025-9921</span></div>
+                      <div class="g-cell c-sev"><span class="sev-tag sev-high">High</span></div>
+                      <div class="g-cell c-pkg"><span class="pkg-name">ros2-dds</span><span class="pkg-ver">2.14.0</span></div>
+                      <div class="g-cell c-fix"><span class="mono-val">/opt/dds/rtps.so</span></div>
+                      <div class="g-cell c-fix"><span class="status-pill">Confirmed</span></div>
+                      <div class="g-cell c-comp">Apache-2.0</div>
+                      <div class="g-cell c-comp"><span class="status-pill">Affected</span></div>
+                      <div class="g-cell c-act">⋯</div>
+                    </div>
+
+                    <div class="g-row">
+                      <div class="g-cell c-cve"><span class="cve-id">CVE-2025-8814</span></div>
+                      <div class="g-cell c-sev"><span class="sev-tag sev-med">Medium</span></div>
+                      <div class="g-cell c-pkg"><span class="pkg-name">sqlite3</span><span class="pkg-ver">3.44.2</span></div>
+                      <div class="g-cell c-fix"><span class="mono-val">/usr/lib/sqlite.so</span></div>
+                      <div class="g-cell c-fix"><span class="status-pill status-muted">Needs check</span></div>
+                      <div class="g-cell c-comp">Public domain</div>
+                      <div class="g-cell c-comp"><span class="status-pill status-muted">Fixed</span></div>
+                      <div class="g-cell c-act">⋯</div>
+                    </div>
+
+                    <div class="g-row">
+                      <div class="g-cell c-cve"><span class="cve-id">CVE-2025-7740</span></div>
+                      <div class="g-cell c-sev"><span class="sev-tag sev-med">Medium</span></div>
+                      <div class="g-cell c-pkg"><span class="pkg-name">zlib</span><span class="pkg-ver">1.3.0</span></div>
+                      <div class="g-cell c-fix"><span class="mono-val">/lib/libz.so.1</span></div>
+                      <div class="g-cell c-fix"><span class="status-pill">Confirmed</span></div>
+                      <div class="g-cell c-comp">Zlib</div>
+                      <div class="g-cell c-comp"><span class="status-pill status-muted">Not affected</span></div>
+                      <div class="g-cell c-act">⋯</div>
+                    </div>
+                  </div>
+
+                  <div class="table-foot">
+                    <span>Showing 1–6 of 148 · Actions column pinned right (56px)</span>
+                    <span class="foot-mono" id="footContract">PUT /bff/v1/me/view-preferences</span>
                   </div>
                 </div>
               </div>
 
-              <aside class="oidc-drawer">
-                <div class="dr-head">
-                  <span class="dr-title">Corporate OIDC SSO</span>
-                  <span class="icon-circle" style="width:32px;height:32px;">×</span>
+              <!-- Right Inspector: My Columns -->
+              <aside class="columns-panel">
+                <div class="cp-head">
+                  <span class="cp-title">My columns</span>
+                  <span class="cp-reset">Reset to default</span>
                 </div>
-
-                <div class="dr-facts">
-                  <span class="dr-k">Status</span><span class="dr-v"><span class="tag tag-teal">Enabled</span></span>
-                  <span class="dr-k">Issuer</span><span class="dr-v">https://id.northstar-bot.io/oauth2/default</span>
-                  <span class="dr-k">Domains</span><span class="dr-v">northstar-bot.io <span class="tag tag-teal" style="margin-left:6px;">Approved</span></span>
-                  <span class="dr-k">Unverified email</span><span class="dr-v">Refused (403)</span>
-                  <span class="dr-k">Default role</span><span class="dr-v">viewer</span>
-                </div>
-
-                <div class="dr-sep"></div>
 
                 <div>
-                  <div class="dr-subhead">Group to role mappings</div>
-                  <p class="dr-note">A user gets the most privileged role any of their OIDC groups maps to, evaluated at every sign-in.</p>
-                  <table class="map-table">
-                    <thead>
-                      <tr><th>Group claim</th><th>Assigned role</th></tr>
-                    </thead>
-                    <tbody>
-                      <tr><td>sec-platform-admins</td><td><span class="tag tag-teal">admin</span></td></tr>
-                      <tr><td>robotics-security-eng</td><td><span class="tag tag-gray">editor</span></td></tr>
-                      <tr><td>security-auditors</td><td><span class="tag tag-gray">viewer</span></td></tr>
-                    </tbody>
-                  </table>
+                  <div class="cp-label">Work-named templates</div>
+                  <div class="tpl-list">
+                    <div class="tpl-card is-selected" data-tpl-card="all">
+                      <div>
+                        <div class="tpl-name">All columns</div>
+                        <div class="tpl-desc">Full catalog · default starting view</div>
+                      </div>
+                      <span class="tpl-radio"></span>
+                    </div>
+                    <div class="tpl-card" data-tpl-card="fix">
+                      <div>
+                        <div class="tpl-name">Investigate &amp; fix</div>
+                        <div class="tpl-desc">Source file, Match review, Package</div>
+                      </div>
+                      <span class="tpl-radio"></span>
+                    </div>
+                    <div class="tpl-card" data-tpl-card="compliance">
+                      <div>
+                        <div class="tpl-name">Compliance &amp; supply chain</div>
+                        <div class="tpl-desc">License risk, VEX status, Package</div>
+                      </div>
+                      <span class="tpl-radio"></span>
+                    </div>
+                  </div>
                 </div>
 
-                <div class="dr-foot">
-                  <span>Last synced · 4 min ago</span>
-                  <span class="btn-ghost">Test connection</span>
+                <div class="cp-sep"></div>
+
+                <div>
+                  <div class="cp-label">Visible columns · Vulnerabilities</div>
+                  <div class="col-toggles">
+                    <div class="ct-row is-on is-locked">
+                      <span class="ct-left">Vulnerability <span class="ct-tag">Essential</span></span>
+                      <span class="sw"><span class="sw-knob"></span></span>
+                    </div>
+                    <div class="ct-row is-on is-locked">
+                      <span class="ct-left">Severity <span class="ct-tag">Essential</span></span>
+                      <span class="sw"><span class="sw-knob"></span></span>
+                    </div>
+                    <div class="ct-row is-on is-locked">
+                      <span class="ct-left">Package <span class="ct-tag">Essential</span></span>
+                      <span class="sw"><span class="sw-knob"></span></span>
+                    </div>
+                    <div class="ct-row is-on" data-col-group="fix">
+                      <span class="ct-left">Source file</span>
+                      <span class="sw"><span class="sw-knob"></span></span>
+                    </div>
+                    <div class="ct-row is-on" data-col-group="fix">
+                      <span class="ct-left">Match review</span>
+                      <span class="sw"><span class="sw-knob"></span></span>
+                    </div>
+                    <div class="ct-row is-on" data-col-group="compliance">
+                      <span class="ct-left">License risk</span>
+                      <span class="sw"><span class="sw-knob"></span></span>
+                    </div>
+                    <div class="ct-row is-on" data-col-group="compliance">
+                      <span class="ct-left">VEX status</span>
+                      <span class="sw"><span class="sw-knob"></span></span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="cp-foot">
+                  <span class="gen-badge" id="genBadge">gen #4 · 409 guard</span>
+                  <span class="btn-save">Save layout</span>
                 </div>
               </aside>
             </div>
@@ -852,6 +1179,16 @@
   const btnSplit = document.getElementById('btnSplit');
   const btnCode = document.getElementById('btnCode');
 
+  // My Columns live template animation elements
+  const gridTable = document.getElementById('gridTable');
+  const activeTplPill = document.getElementById('activeTplPill');
+  const colCountBadge = document.getElementById('colCountBadge');
+  const syncLabel = document.getElementById('syncLabel');
+  const genBadge = document.getElementById('genBadge');
+  const footContract = document.getElementById('footContract');
+  const tplCards = document.querySelectorAll('[data-tpl-card]');
+  const colRows = document.querySelectorAll('[data-col-group]');
+
   function fitUi() {
     const scale = Math.min(frame.clientWidth / 1440, frame.clientHeight / 882);
     desktopUi.style.transform = `translate(-50%, -50%) scale(${scale})`;
@@ -859,14 +1196,66 @@
   new ResizeObserver(fitUi).observe(frame);
   fitUi();
 
+  // Live column-template cycling inside the UI layer
+  const tplStates = [
+    {
+      id: 'all',
+      pill: 'Template · All columns',
+      count: '7 / 7',
+      gen: 4,
+      contract: 'POST /bff/v1/me/view-preferences/apply-template {"template":"all"}'
+    },
+    {
+      id: 'fix',
+      pill: 'Template · Investigate & fix',
+      count: '5 / 7',
+      gen: 5,
+      contract: 'POST /bff/v1/me/view-preferences/apply-template {"template":"fix"}'
+    },
+    {
+      id: 'compliance',
+      pill: 'Template · Compliance',
+      count: '5 / 7',
+      gen: 6,
+      contract: 'POST /bff/v1/me/view-preferences/apply-template {"template":"compliance"}'
+    }
+  ];
+
+  let tplIdx = 0;
+  function applyTplState(state) {
+    gridTable.setAttribute('data-tpl', state.id);
+    activeTplPill.textContent = state.pill;
+    colCountBadge.textContent = state.count;
+    syncLabel.textContent = `layout_generation = ${state.gen} · Synced`;
+    genBadge.textContent = `gen #${state.gen} · 409 guard`;
+    footContract.textContent = state.contract;
+
+    tplCards.forEach((card) => {
+      card.classList.toggle('is-selected', card.getAttribute('data-tpl-card') === state.id);
+    });
+    colRows.forEach((row) => {
+      const grp = row.getAttribute('data-col-group');
+      const isOn = state.id === 'all' || state.id === grp;
+      row.classList.toggle('is-on', isOn);
+      row.classList.toggle('is-off', !isOn);
+    });
+  }
+
+  applyTplState(tplStates[0]);
+  setInterval(() => {
+    tplIdx = (tplIdx + 1) % tplStates.length;
+    applyTplState(tplStates[tplIdx]);
+  }, 2600);
+
+  // Peel-reveal auto-cycle + interactive drag
   let autoTimer = null;
   let stepIndex = 0;
   let isDragging = false;
   let resumeTimer = null;
 
   const sequence = [
-    { pct: 97, hold: 2300 },
-    { pct: 50, hold: 2400 },
+    { pct: 97, hold: 2800 },
+    { pct: 50, hold: 2600 },
     { pct: 0,  hold: 3600 },
   ];
 
@@ -933,10 +1322,10 @@
   btnSplit.addEventListener('click', () => { setSplit(50); pauseAuto(); });
   btnCode.addEventListener('click', () => { setSplit(0); pauseAuto(); });
 
-  setTimeout(() => {
+  autoTimer = setTimeout(() => {
     stepIndex = 1;
     runAuto();
-  }, 1500);
+  }, 1800);
 })();
 </script>
 </body>
