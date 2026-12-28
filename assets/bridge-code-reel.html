@@ -1196,33 +1196,36 @@
   new ResizeObserver(fitUi).observe(frame);
   fitUi();
 
-  // Live column-template cycling inside the UI layer
-  const tplStates = [
-    {
+  // Live column-template states inside the UI layer
+  const tplMap = {
+    all: {
       id: 'all',
       pill: 'Template · All columns',
       count: '7 / 7',
       gen: 4,
       contract: 'POST /bff/v1/me/view-preferences/apply-template {"template":"all"}'
     },
-    {
+    fix: {
       id: 'fix',
       pill: 'Template · Investigate & fix',
       count: '5 / 7',
       gen: 5,
       contract: 'POST /bff/v1/me/view-preferences/apply-template {"template":"fix"}'
     },
-    {
+    compliance: {
       id: 'compliance',
       pill: 'Template · Compliance',
       count: '5 / 7',
       gen: 6,
       contract: 'POST /bff/v1/me/view-preferences/apply-template {"template":"compliance"}'
     }
-  ];
+  };
+  const tplOrder = ['all', 'fix', 'compliance'];
+  let currentTplId = 'all';
 
-  let tplIdx = 0;
-  function applyTplState(state) {
+  function applyTplState(tplId) {
+    const state = tplMap[tplId] || tplMap.all;
+    currentTplId = state.id;
     gridTable.setAttribute('data-tpl', state.id);
     activeTplPill.textContent = state.pill;
     colCountBadge.textContent = state.count;
@@ -1241,22 +1244,19 @@
     });
   }
 
-  applyTplState(tplStates[0]);
-  setInterval(() => {
-    tplIdx = (tplIdx + 1) % tplStates.length;
-    applyTplState(tplStates[tplIdx]);
-  }, 2600);
-
-  // Peel-reveal auto-cycle + interactive drag
+  // Choreographed storyboard: show full UI transitions before peeling to code
   let autoTimer = null;
+  let idleTplTimer = null;
   let stepIndex = 0;
   let isDragging = false;
   let resumeTimer = null;
 
   const sequence = [
-    { pct: 97, hold: 2800 },
-    { pct: 50, hold: 2600 },
-    { pct: 0,  hold: 3600 },
+    { pct: 97, tpl: 'all',        hold: 2000 }, // Act 1a: All columns baseline
+    { pct: 97, tpl: 'fix',        hold: 2400 }, // Act 1b: Switch to Investigate & fix
+    { pct: 97, tpl: 'compliance', hold: 2400 }, // Act 1c: Switch to Compliance
+    { pct: 50, tpl: 'fix',        hold: 3000 }, // Act 2: Split view (UI + FastAPI guard)
+    { pct: 0,  tpl: 'fix',        hold: 4000 }, // Act 3: Full-Stack Code
   ];
 
   function updateButtons(pct) {
@@ -1271,19 +1271,35 @@
     updateButtons(clamped);
   }
 
+  function stopIdleTpl() {
+    clearInterval(idleTplTimer);
+    idleTplTimer = null;
+  }
+
+  function startIdleTpl() {
+    stopIdleTpl();
+    idleTplTimer = setInterval(() => {
+      const nextIdx = (tplOrder.indexOf(currentTplId) + 1) % tplOrder.length;
+      applyTplState(tplOrder[nextIdx]);
+    }, 2600);
+  }
+
   function runAuto() {
     clearTimeout(autoTimer);
+    stopIdleTpl();
     const current = sequence[stepIndex];
     setSplit(current.pct);
+    applyTplState(current.tpl);
     stepIndex = (stepIndex + 1) % sequence.length;
     autoTimer = setTimeout(runAuto, current.hold);
   }
 
-  function pauseAuto(resumeDelay = 6500) {
+  function pauseAuto(resumeDelay = 7500) {
     clearTimeout(autoTimer);
     clearTimeout(resumeTimer);
+    startIdleTpl();
     resumeTimer = setTimeout(() => {
-      stepIndex = 1;
+      stepIndex = 0;
       runAuto();
     }, resumeDelay);
   }
@@ -1300,6 +1316,7 @@
     frame.setPointerCapture(e.pointerId);
     clearTimeout(autoTimer);
     clearTimeout(resumeTimer);
+    stopIdleTpl();
     updateFromPointer(e.clientX);
   });
 
@@ -1312,7 +1329,7 @@
     if (!isDragging) return;
     isDragging = false;
     frame.classList.remove('is-dragging');
-    pauseAuto(7000);
+    pauseAuto(7500);
   }
 
   frame.addEventListener('pointerup', endDrag);
@@ -1322,10 +1339,8 @@
   btnSplit.addEventListener('click', () => { setSplit(50); pauseAuto(); });
   btnCode.addEventListener('click', () => { setSplit(0); pauseAuto(); });
 
-  autoTimer = setTimeout(() => {
-    stepIndex = 1;
-    runAuto();
-  }, 1800);
+  // Start storyboard immediately on Act 1a
+  runAuto();
 })();
 </script>
 </body>
