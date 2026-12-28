@@ -182,6 +182,8 @@
     transition: background 0.2s ease, transform 0.2s ease;
   }
   .filter-btn:hover { background: #FFFFFF; transform: translateY(-1px); }
+  .filter-btn:focus, .domain-btn:focus { outline: none; }
+  .filter-btn:focus-visible, .domain-btn:focus-visible { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9); }
   .filter-btn svg { width: 10px; height: 10px; opacity: 0.65; }
 
   .pie-svg {
@@ -197,15 +199,10 @@
     transform-origin: 220px 186px;
   }
   .slice:hover { opacity: 0.96; }
-  /* Each slice pops strictly outward along its own radial bisector so slices NEVER overlap */
-  .slice[data-idx="0"].popped { transform: translate(-8px, 5px); }
-  .slice[data-idx="1"].popped { transform: translate(9px, 3px); }
-  .slice[data-idx="2"].popped { transform: translate(8px, -6px); }
-  .slice[data-idx="3"].popped { transform: translate(5px, -9px); }
 
   .callout-line {
-    stroke: rgba(255, 255, 255, 0.85);
-    stroke-width: 1;
+    stroke: rgba(255, 255, 255, 0.88);
+    stroke-width: 1.1;
     fill: none;
   }
   .callout-dot {
@@ -216,13 +213,16 @@
     font-weight: 500;
     fill: #FFFFFF;
     letter-spacing: 0.01em;
-    filter: drop-shadow(0 1px 4px rgba(40, 26, 30, 0.35));
+    filter: drop-shadow(0 1px 4px rgba(40, 26, 30, 0.4));
   }
   .callout-pct {
     font-size: 13px;
     font-weight: 600;
     fill: #FFFFFF;
-    filter: drop-shadow(0 1px 6px rgba(40, 26, 30, 0.38));
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none;
+    filter: drop-shadow(0 1px 6px rgba(40, 26, 30, 0.42));
   }
 </style>
 </head>
@@ -288,79 +288,177 @@
             </linearGradient>
           </defs>
 
-          <!-- Translucent Pie Slices (center 220, 186, r=122) — borderless frosted rose -->
-          <!-- Large bottom-left / left wedge: Compliance (52%) -->
-          <path class="slice" data-idx="0"
-            d="M 220 186 L 220 64 A 122 122 0 1 0 331 236 Z"
-            fill="url(#gMain)" stroke="none" />
+          <!-- Exact proportional slices generated from 4 EHS modules (sum = 100.0%) -->
+          <g id="sliceGroup"></g>
 
-          <!-- Bottom-right wedge: Audits (21%) -->
-          <path class="slice" data-idx="1"
-            d="M 220 186 L 331 236 A 122 122 0 0 0 340 165 Z"
-            fill="url(#gMid)" stroke="none" />
+          <!-- Dynamic callout anchored directly to the active popped slice -->
+          <g id="activeCallout">
+            <polyline class="callout-line" id="calloutLine" points="" />
+            <circle class="callout-dot" id="calloutDot" cx="0" cy="0" r="2.8" />
+            <text class="callout-label" id="calloutText" x="0" y="0"></text>
+          </g>
 
-          <!-- Upper-right secondary wedge: Carbon (13.6%) -->
-          <path class="slice" data-idx="2"
-            d="M 220 186 L 340 165 A 122 122 0 0 0 300 94 Z"
-            fill="url(#gSoft)" stroke="none" />
-
-          <!-- Popped top-right wedge: Chemicals (13.4%) -->
-          <path class="slice popped" data-idx="3" id="popSlice"
-            d="M 220 186 L 300 94 A 122 122 0 0 0 220 64 Z"
-            fill="url(#gPop)" stroke="none" />
-
-          <!-- Crisp White Callouts -->
-          <!-- Top-left callout: Chemicals -->
-          <polyline class="callout-line" points="258,82 232,54 156,54" />
-          <circle class="callout-dot" cx="258" cy="82" r="2.6" />
-          <text class="callout-label" x="64" y="58" id="leftStat">Chemicals · 38</text>
-
-          <!-- Popped slice percentage -->
-          <text class="callout-pct" x="242" y="122" id="popPct">13.4%</text>
-
-          <!-- Bottom-right callout: Compliance -->
-          <polyline class="callout-line" points="306,256 332,282 418,282" />
-          <circle class="callout-dot" cx="306" cy="256" r="2.6" />
-          <text class="callout-label" x="336" y="274" id="rightStat">Compliance · 159</text>
+          <!-- Percentage centered inside the active popped slice -->
+          <text class="callout-pct" id="popPct" x="220" y="186"></text>
         </svg>
       </div>
     </div>
   </div>
 
   <script>
-    const modes = [
-      { filter: 'All Modules', domain: 'Environment', left: 'Chemicals · 38', right: 'Compliance · 159', pct: '13.4%', pop: 3 },
-      { filter: 'Chemicals', domain: 'Chemical Safety', left: 'SDS Records · 38', right: 'Site Permits · 94', pct: '18.2%', pop: 3 },
-      { filter: 'Hazmat', domain: 'Thermal & Hazmat', left: 'Alerts · 24', right: 'Audits · 112', pct: '11.6%', pop: 2 },
-      { filter: 'Compliance', domain: 'Site Compliance', left: 'Tasks · 64', right: 'ISO / CBAM · 159', pct: '52.0%', pop: 0 }
-    ];
-    let idx = 0;
-    const btns = document.querySelectorAll('.domain-btn');
-    const slices = document.querySelectorAll('.slice');
-    const domainLabel = document.getElementById('domainLabel');
-    const filterText = document.getElementById('filterText');
-    const leftStat = document.getElementById('leftStat');
-    const rightStat = document.getElementById('rightStat');
-    const popPct = document.getElementById('popPct');
+    (() => {
+      const CX = 220, CY = 186, R = 122, POP_DIST = 11;
 
-    function applyMode(i) {
-      idx = i % modes.length;
-      const m = modes[idx];
-      domainLabel.textContent = m.domain;
-      filterText.textContent = m.filter;
-      leftStat.textContent = m.left;
-      rightStat.textContent = m.right;
-      popPct.textContent = m.pct;
-      btns.forEach((b, bi) => b.classList.toggle('active', bi === idx));
-      slices.forEach((s, si) => s.classList.toggle('popped', si === m.pop));
-    }
+      // 4 EHS modules summing to 100.0%, mapped 1-to-1 with left icons & filter pill
+      // Order starts from 12 o'clock (-90deg) clockwise so the visual silhouette stays balanced
+      const modules = [
+        {
+          btnIdx: 2, filter: 'Hazmat', domain: 'Thermal & Hazmat',
+          pct: 13.4, stat: 'Hazmat Alerts · 39', fill: 'url(#gPop)',
+          calloutDir: 'top-left'
+        },
+        {
+          btnIdx: 0, filter: 'Environment', domain: 'Environment',
+          pct: 16.4, stat: 'Env. Sensors · 48', fill: 'url(#gSoft)',
+          calloutDir: 'right'
+        },
+        {
+          btnIdx: 1, filter: 'Chemicals', domain: 'Chemical Safety',
+          pct: 18.2, stat: 'SDS Records · 54', fill: 'url(#gMid)',
+          calloutDir: 'bottom-right'
+        },
+        {
+          btnIdx: 3, filter: 'Compliance', domain: 'Site Compliance',
+          pct: 52.0, stat: 'Site Audits · 159', fill: 'url(#gMain)',
+          calloutDir: 'top-left'
+        }
+      ];
 
-    btns.forEach((b, bi) => b.addEventListener('click', () => applyMode(bi)));
-    document.getElementById('cycleBtn').addEventListener('click', () => applyMode(idx + 1));
-    slices.forEach((s, si) => s.addEventListener('click', () => {
-      const target = modes.findIndex(m => m.pop === si);
-      applyMode(target >= 0 ? target : idx + 1);
-    }));
+      const sliceGroup = document.getElementById('sliceGroup');
+      const calloutLine = document.getElementById('calloutLine');
+      const calloutDot = document.getElementById('calloutDot');
+      const calloutText = document.getElementById('calloutText');
+      const popPct = document.getElementById('popPct');
+      const domainLabel = document.getElementById('domainLabel');
+      const filterText = document.getElementById('filterText');
+      const btns = Array.from(document.querySelectorAll('.domain-btn'));
+
+      const deg2rad = (d) => (d * Math.PI) / 180;
+
+      // Build exact SVG paths + geometry metadata for each slice
+      let cursorDeg = -90;
+      const sliceMeta = modules.map((m, i) => {
+        const spanDeg = (m.pct / 100) * 360;
+        const startDeg = cursorDeg;
+        const endDeg = cursorDeg + spanDeg;
+        const midDeg = startDeg + spanDeg / 2;
+        cursorDeg = endDeg;
+
+        const x1 = CX + R * Math.cos(deg2rad(startDeg));
+        const y1 = CY + R * Math.sin(deg2rad(startDeg));
+        const x2 = CX + R * Math.cos(deg2rad(endDeg));
+        const y2 = CY + R * Math.sin(deg2rad(endDeg));
+        const largeArc = spanDeg > 180 ? 1 : 0;
+
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('class', 'slice');
+        path.setAttribute('d', `M ${CX} ${CY} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${R} ${R} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`);
+        path.setAttribute('fill', m.fill);
+        path.setAttribute('stroke', 'none');
+        path.addEventListener('click', () => activateByBtn(m.btnIdx));
+        sliceGroup.appendChild(path);
+
+        const cosM = Math.cos(deg2rad(midDeg));
+        const sinM = Math.sin(deg2rad(midDeg));
+
+        return {
+          ...m,
+          sliceIdx: i,
+          el: path,
+          dx: cosM * POP_DIST,
+          dy: sinM * POP_DIST,
+          // Percentage label centered inside popped slice
+          pctX: CX + (R * 0.62 + POP_DIST) * cosM,
+          pctY: CY + (R * 0.62 + POP_DIST) * sinM,
+          // Callout anchor near outer rim of popped slice
+          rimX: CX + (R * 0.88 + POP_DIST) * cosM,
+          rimY: CY + (R * 0.88 + POP_DIST) * sinM
+        };
+      });
+
+      // Map button order (0..3) -> slice metadata
+      const byBtn = [];
+      sliceMeta.forEach((s) => { byBtn[s.btnIdx] = s; });
+
+      let activeBtnIdx = 0;
+
+      function positionCallout(s) {
+        const ax = s.rimX;
+        const ay = s.rimY;
+        calloutDot.setAttribute('cx', ax.toFixed(1));
+        calloutDot.setAttribute('cy', ay.toFixed(1));
+
+        let ex, ey, lx, ly, anchor;
+        if (s.calloutDir === 'top-left') {
+          ex = ax - 20;
+          ey = Math.max(46, ay - 26);
+          lx = ex - 48;
+          ly = ey;
+          anchor = 'end';
+          calloutText.setAttribute('x', (lx - 6).toFixed(1));
+          calloutText.setAttribute('y', (ly + 4).toFixed(1));
+        } else if (s.calloutDir === 'bottom-right') {
+          ex = ax + 18;
+          ey = Math.min(326, ay + 24);
+          lx = ex + 46;
+          ly = ey;
+          anchor = 'start';
+          calloutText.setAttribute('x', (lx + 6).toFixed(1));
+          calloutText.setAttribute('y', (ly + 4).toFixed(1));
+        } else {
+          // right: place label neatly above elbow so it never clips the right edge
+          ex = ax + 18;
+          ey = ay - 16;
+          lx = ex + 76;
+          ly = ey;
+          anchor = 'end';
+          calloutText.setAttribute('x', lx.toFixed(1));
+          calloutText.setAttribute('y', (ly - 7).toFixed(1));
+        }
+
+        calloutLine.setAttribute('points', `${ax.toFixed(1)},${ay.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)} ${lx.toFixed(1)},${ly.toFixed(1)}`);
+        calloutText.setAttribute('text-anchor', anchor);
+        calloutText.textContent = s.stat;
+      }
+
+      function activateByBtn(bi) {
+        activeBtnIdx = ((bi % byBtn.length) + byBtn.length) % byBtn.length;
+        const active = byBtn[activeBtnIdx];
+
+        domainLabel.textContent = active.domain;
+        filterText.textContent = active.filter;
+
+        btns.forEach((b, i) => b.classList.toggle('active', i === activeBtnIdx));
+
+        sliceMeta.forEach((s) => {
+          const isPop = s.btnIdx === activeBtnIdx;
+          s.el.style.transform = isPop ? `translate(${s.dx.toFixed(1)}px, ${s.dy.toFixed(1)}px)` : 'translate(0px, 0px)';
+          s.el.style.opacity = isPop ? '1' : '0.84';
+        });
+
+        popPct.setAttribute('x', active.pctX.toFixed(1));
+        popPct.setAttribute('y', active.pctY.toFixed(1));
+        popPct.textContent = `${active.pct.toFixed(1)}%`;
+
+        positionCallout(active);
+      }
+
+      btns.forEach((b, bi) => b.addEventListener('click', () => activateByBtn(bi)));
+      document.getElementById('cycleBtn').addEventListener('click', () => activateByBtn(activeBtnIdx + 1));
+
+      // Initialize on Environment (icon 0)
+      activateByBtn(0);
+    })();
   </script>
 </body>
 </html>
