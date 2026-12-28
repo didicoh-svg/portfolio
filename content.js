@@ -102,11 +102,11 @@ window.PORTFOLIO_CONTENT = {
         subtitle: 'Two practical design tools and a modular skill layer, independently built from scratch without an engineering background to connect Design Systems, prototyping, and QA.',
         facts: [
           { label: 'Ownership', value: 'Independently conceived & built · Designer with no engineering background' },
-          { label: 'Tools Built', value: 'Concept Kit · UI Build Review · Atomic Skills' },
+          { label: 'Tools Built', value: 'Prototype Builder · UI Review · Atomic Skills' },
           { label: 'Design Principle', value: 'Automate code-level inspection; preserve human visual judgment' }
         ],
         notes: [
-          'When AI prototypes live outside the Design System, their value often ends at early demos. Concept Kit packages compiled production components into a zero-install sandbox, enabling teams to explore directions and align on flows rapidly while keeping the production codebase clean.',
+          'When AI prototypes live outside the Design System, their value often ends at early demos. Prototype Builder packages compiled production components into a zero-install sandbox, enabling teams to explore directions and align on flows rapidly while keeping the production codebase clean.',
           'Rapid AI-assisted builds can easily introduce subtle token, spacing, and pattern drift that is time-consuming to audit manually. By recombining system rules into a URL-driven auditor, DOM-level evidence is gathered automatically in one report, while designers stay in charge of final judgment so every Jira ticket is verified and actionable.',
           'Recurring operational steps, including authentication, route traversal, Figma-to-Docs sync, Confluence reporting, and Jira filing, are structured as independent Atomic Skills so new tools can be composed cleanly without duplicating scripts.'
         ],
@@ -115,8 +115,8 @@ window.PORTFOLIO_CONTENT = {
             type: 'editorial-hero',
             num: '001',
             chapter: 'Tool 01',
-            brand: 'Concept Kit',
-            tag: 'Concept Kit',
+            brand: 'Prototype Builder',
+            tag: 'Prototype Builder',
             titlePrimary: 'A real-component sandbox,',
             titleMuted: 'built to explore freely.',
             embedUrl: 'assets/kit-reel.html',
@@ -126,8 +126,8 @@ window.PORTFOLIO_CONTENT = {
             type: 'editorial-hero',
             num: '002',
             chapter: 'Tool 02',
-            brand: 'UI Build Review',
-            tag: 'UI Build Review',
+            brand: 'UI Review',
+            tag: 'UI Review',
             titlePrimary: 'Let machines scan the DOM.',
             titleMuted: 'Leave the judgment to humans.',
             embedUrl: 'assets/review-reel.html',
@@ -144,8 +144,8 @@ window.PORTFOLIO_CONTENT = {
             titleMuted: 'rewired across every tool.',
             defaultTool: 1,
             tools: [
-              { kicker: 'Tool 01', name: 'Concept Kit', skills: [2, 3, 5] },
-              { kicker: 'Tool 02', name: 'UI Build Review', skills: [0, 1, 2, 4, 5] },
+              { kicker: 'Tool 01', name: 'Prototype Builder', skills: [2, 3, 5] },
+              { kicker: 'Tool 02', name: 'UI Review', skills: [0, 1, 2, 4, 5] },
               { kicker: 'Pipeline', name: 'Living Docs', skills: [0, 1, 3, 5] }
             ],
             skills: [
@@ -298,11 +298,11 @@ window.PORTFOLIO_CONTENT = {
         subtitle: '在沒有工程背景的起點上，自主鑽研架構並獨立開發兩套實戰工具與模組化技能層，讓設計系統、原型探索與品質審查順暢銜接。',
         facts: [
           { label: 'Ownership', value: '無工程背景獨立研發 · 從架構探索到實際上線' },
-          { label: 'Tools Built', value: 'Concept Kit · UI Build Review · Atomic Skills' },
+          { label: 'Tools Built', value: 'Prototype Builder · UI Review · Atomic Skills' },
           { label: 'Design Principle', value: '程式碼層級的精準比對交給機器，視覺判斷與決策留給人眼' }
         ],
         notes: [
-          '若 AI 原型與設計系統各自獨立，成果往往停留在前期提案，難以延續到正式開發。Concept Kit 打包編譯後的正式元件為免安裝沙盒，讓團隊在不影響正式程式碼的前提下，流暢比較設計方向並對齊互動規格。',
+          '若 AI 原型與設計系統各自獨立，成果往往停留在前期提案，難以延續到正式開發。Prototype Builder 打包編譯後的正式元件為免安裝沙盒，讓團隊在不影響正式程式碼的前提下，流暢比較設計方向並對齊互動規格。',
           '快速迭代的 AI 生成介面容易累積細微的 Token、間距與元件偏移，單靠人工逐頁檢視相當耗時。我整合設計規範打造輸入網址即可執行的巡檢工具，由程式自動擷取 DOM 證據並產出報告，再交由設計師把關複核，確保每一張進入 Jira 的議題都精準可解。',
           '自動登入、頁面巡覽、Figma 規格同步、Confluence 彙整與 Jira 開票等高頻作業，全部拆解為獨立的 Atomic Skills。未來開發新工具時能直接組合呼叫，讓整套工作流保持輕盈且易於擴充。'
         ],
@@ -311,8 +311,8 @@ window.PORTFOLIO_CONTENT = {
             type: 'editorial-hero',
             num: '001',
             chapter: 'Tool 01',
-            brand: 'Concept Kit',
-            tag: 'Concept Kit',
+            brand: 'Prototype Builder',
+            tag: 'Prototype Builder',
             titlePrimary: '以正式元件建置沙盒，',
             titleMuted: '獨立驗證設計方案。',
             embedUrl: 'assets/kit-reel.html',
@@ -322,8 +322,8 @@ window.PORTFOLIO_CONTENT = {
             type: 'editorial-hero',
             num: '002',
             chapter: 'Tool 02',
-            brand: 'UI Build Review',
-            tag: 'UI Build Review',
+            brand: 'UI Review',
+            tag: 'UI Review',
             titlePrimary: '讓程式執行細部比對，',
             titleMuted: '保留設計師的最終判斷。',
             embedUrl: 'assets/review-reel.html',
@@ -340,8 +340,8 @@ window.PORTFOLIO_CONTENT = {
             titleMuted: '串連跨工具工作流。',
             defaultTool: 1,
             tools: [
-              { kicker: 'Tool 01', name: 'Concept Kit', skills: [2, 3, 5] },
-              { kicker: 'Tool 02', name: 'UI Build Review', skills: [0, 1, 2, 4, 5] },
+              { kicker: 'Tool 01', name: 'Prototype Builder', skills: [2, 3, 5] },
+              { kicker: 'Tool 02', name: 'UI Review', skills: [0, 1, 2, 4, 5] },
               { kicker: 'Pipeline', name: 'Living Docs', skills: [0, 1, 3, 5] }
             ],
             skills: [

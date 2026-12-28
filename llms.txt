@@ -21,8 +21,8 @@
 - Context & Scope: Designed and shipped two internal design tools plus a reusable skill layer from scratch, using coding agents without a formal engineering background. The suite ties Design Systems, prototyping, and UI QA together for product teams.
 - Problem & Constraint: Prototypes generated outside the component library rarely made it into production code. Fast feature development also led to gradual inconsistencies in tokens, spacing, and UI patterns. Checking every route by hand took too long.
 - Key Decision & Trade-off:
-  - Concept Kit: Packaged compiled production components into a zero-install sandbox rather than maintaining parallel mockup kits. Gave up freeform styling so teams test flows under real system rules without touching the main repo.
-  - UI Build Review: Split machine checks from human judgment. Automated URL-driven DOM inspection, screenshot capture, and spec checks, then required a human look before opening Jira tickets. Chose human review over full automation to keep false positives out of Jira.
+  - Prototype Builder: Packaged compiled production components into a zero-install sandbox rather than maintaining parallel mockup kits. Gave up freeform styling so teams test flows under real system rules without touching the main repo.
+  - UI Review: Split machine checks from human judgment. Automated URL-driven DOM inspection, screenshot capture, and spec checks, then required a human look before opening Jira tickets. Chose human review over full automation to keep false positives out of Jira.
   - Atomic Skills: Broke recurring tasks (Auto-Login, Route Crawl, DOM Measure, Figma Sync, Jira Engine, Wiki Publish) into 6 composable modules instead of writing one-off scripts.
 - Validation & Adoption: Tested against live, multi-route enterprise web apps. Product squads now rely on these tools in regular design reviews and Jira filing workflows.
 - Observable Change: Replaced manual DevTools and screenshot audits with structured reports backed by visual proof. Teams now combine existing atomic modules to launch new internal workflows instead of duplicating glue code.
