@@ -183,7 +183,7 @@
   }
   .filter-btn:hover { background: #FFFFFF; transform: translateY(-1px); }
   .filter-btn:focus, .domain-btn:focus { outline: none; }
-  .filter-btn:focus-visible, .domain-btn:focus-visible { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9); }
+  .filter-btn:focus-visible, .domain-btn:focus-visible { outline: 2px solid rgba(138, 74, 83, 0.45); outline-offset: 2px; }
   .filter-btn svg { width: 10px; height: 10px; opacity: 0.65; }
 
   .pie-svg {
@@ -275,15 +275,15 @@
               <stop offset="100%" stop-color="#E59AA5" stop-opacity="0.62" />
             </linearGradient>
             <linearGradient id="gMid" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#F2B1BA" stop-opacity="0.62" />
-              <stop offset="100%" stop-color="#DC8E9A" stop-opacity="0.54" />
+              <stop offset="0%" stop-color="#E89FA9" stop-opacity="0.72" />
+              <stop offset="100%" stop-color="#CC7B88" stop-opacity="0.64" />
             </linearGradient>
             <linearGradient id="gSoft" x1="0" y1="1" x2="1" y2="0">
-              <stop offset="0%" stop-color="#FCE0E3" stop-opacity="0.68" />
-              <stop offset="100%" stop-color="#F0B5BE" stop-opacity="0.58" />
+              <stop offset="0%" stop-color="#FCE0E3" stop-opacity="0.72" />
+              <stop offset="100%" stop-color="#F0B5BE" stop-opacity="0.62" />
             </linearGradient>
             <linearGradient id="gPop" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.78" />
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.80" />
               <stop offset="100%" stop-color="#F8C8CE" stop-opacity="0.86" />
             </linearGradient>
           </defs>
@@ -307,7 +307,7 @@
 
   <script>
     (() => {
-      const CX = 220, CY = 186, R = 122, POP_DIST = 11;
+      const CX = 198, CY = 186, R = 118, POP_DIST = 11;
 
       // 4 EHS modules summing to 100.0%, mapped 1-to-1 with left icons & filter pill
       // Order starts from 12 o'clock (-90deg) clockwise so the visual silhouette stays balanced
@@ -364,7 +364,8 @@
         path.setAttribute('class', 'slice');
         path.setAttribute('d', `M ${CX} ${CY} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${R} ${R} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`);
         path.setAttribute('fill', m.fill);
-        path.setAttribute('stroke', 'none');
+        path.setAttribute('stroke', 'rgba(255, 255, 255, 0.28)');
+        path.setAttribute('stroke-width', '1');
         path.addEventListener('click', () => activateByBtn(m.btnIdx));
         sliceGroup.appendChild(path);
 
@@ -416,13 +417,13 @@
           calloutText.setAttribute('x', (lx + 6).toFixed(1));
           calloutText.setAttribute('y', (ly + 4).toFixed(1));
         } else {
-          // right: place label neatly above elbow so it never clips the right edge
-          ex = ax + 18;
-          ey = ay - 16;
-          lx = ex + 76;
+          // right: extend elbow well outside the popped slice so label never overlaps it
+          ex = ax + 34;
+          ey = ay - 22;
+          lx = ex + 96;
           ly = ey;
-          anchor = 'end';
-          calloutText.setAttribute('x', lx.toFixed(1));
+          anchor = 'start';
+          calloutText.setAttribute('x', (ex + 4).toFixed(1));
           calloutText.setAttribute('y', (ly - 7).toFixed(1));
         }
 
